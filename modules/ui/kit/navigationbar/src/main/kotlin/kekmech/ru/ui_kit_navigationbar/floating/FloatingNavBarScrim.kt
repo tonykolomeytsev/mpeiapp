@@ -79,12 +79,26 @@ public fun FloatingNavBarScrim(
  * and the scrim stays opaque below it.
  */
 internal fun scrimBrush(color: Color, endY: Float = Float.POSITIVE_INFINITY): Brush {
-    val colorStops = Array(ScrimGradientSteps + 1) { step ->
-        val fraction = step.toFloat() / ScrimGradientSteps
-        fraction to color.copy(alpha = color.alpha * EaseInOut.transform(fraction))
-    }
+    val colorStops = scrimColorStops(color, reversed = false)
     return Brush.verticalGradient(colorStops = colorStops, endY = endY)
 }
+
+internal fun horizontalScrimBrush(
+    color: Color,
+    startX: Float,
+    endX: Float,
+    reversed: Boolean = false,
+): Brush {
+    val colorStops = scrimColorStops(color, reversed = reversed)
+    return Brush.horizontalGradient(colorStops = colorStops, startX = startX, endX = endX)
+}
+
+private fun scrimColorStops(color: Color, reversed: Boolean): Array<Pair<Float, Color>> =
+    Array(ScrimGradientSteps + 1) { step ->
+        val fraction = step.toFloat() / ScrimGradientSteps
+        val curveInput = if (reversed) 1f - fraction else fraction
+        fraction to color.copy(alpha = color.alpha * EaseInOut.transform(curveInput))
+    }
 
 private const val ScrimGradientSteps = 8
 

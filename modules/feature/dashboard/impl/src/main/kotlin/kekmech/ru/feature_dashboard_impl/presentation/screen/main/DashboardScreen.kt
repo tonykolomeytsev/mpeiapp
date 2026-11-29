@@ -2,6 +2,7 @@ package kekmech.ru.feature_dashboard_impl.presentation.screen.main
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -12,12 +13,12 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,7 +59,10 @@ import kekmech.ru.ui_kit_lists.SectionHeader
 import kekmech.ru.ui_kit_states.EmptyState
 import kekmech.ru.ui_kit_states.ErrorState
 import kekmech.ru.ui_preview.MpeixPreview
+import kekmech.ru.ui_theme.layout.LocalBottomNavBarPadding
+import kekmech.ru.ui_theme.layout.LocalIsCompactHeight
 import kekmech.ru.ui_theme.layout.adaptiveContentWidth
+import kekmech.ru.ui_theme.layout.safeSystemBars
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -67,9 +71,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 import kotlin.time.Duration.Companion.minutes
-
-// Bottom navigation bar is drawn above the tab content
-private val BottomNavigationBarPadding = 80.dp
 
 /**
  * Scroll position of the dashboard list. The back stack is replaced on every tab switch,
@@ -109,10 +110,13 @@ internal fun DashboardScreen(
         onDispose { listState.saveScrollPosition() }
     }
 
+    val bottomNavBarPadding = LocalBottomNavBarPadding.current
+    val headerTopPadding = if (LocalIsCompactHeight.current) 0.dp else 12.dp
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MpeixTheme.palette.surface,
         contentColor = MpeixTheme.palette.onSurface,
+        contentWindowInsets = WindowInsets.safeSystemBars,
     ) { innerPadding ->
         PullToRefreshBox(
             isRefreshing = state.isLoading,
@@ -136,9 +140,9 @@ internal fun DashboardScreen(
                 state = listState,
                 contentPadding = PaddingValues(
                     start = innerPadding.calculateStartPadding(layoutDirection),
-                    top = innerPadding.calculateTopPadding(),
+                    top = innerPadding.calculateTopPadding() + headerTopPadding,
                     end = innerPadding.calculateEndPadding(layoutDirection),
-                    bottom = innerPadding.calculateBottomPadding() + BottomNavigationBarPadding,
+                    bottom = innerPadding.calculateBottomPadding() + bottomNavBarPadding,
                 ),
             ) {
                 items(listItems, key = { it.key }) { item ->
@@ -359,6 +363,20 @@ private fun DashboardScreenInNDaysPreview() {
             scrollToTopRequests = emptyFlow(),
             onAction = { /* no-op */ },
         )
+    }
+}
+
+@Preview(device = "spec:width=891dp,height=411dp,dpi=420")
+@Composable
+private fun DashboardScreenLandscapePreview() {
+    MpeixPreview {
+        CompositionLocalProvider(LocalIsCompactHeight provides true) {
+            DashboardScreen(
+                state = PreviewState,
+                scrollToTopRequests = emptyFlow(),
+                onAction = { /* no-op */ },
+            )
+        }
     }
 }
 

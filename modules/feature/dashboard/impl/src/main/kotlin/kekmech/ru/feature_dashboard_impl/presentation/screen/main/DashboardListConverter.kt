@@ -43,7 +43,6 @@ internal class DashboardListConverter(
 
     fun map(state: DashboardState): List<DashboardListItem> =
         mutableListOf<DashboardListItem>().apply {
-            add(Space("top", 12.dp))
             add(createDayStatusItem(state))
             add(Space("after_day_status", 24.dp))
             add(DashboardListItem.SearchField)

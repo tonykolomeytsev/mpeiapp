@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kekmech.ru.feature_app_settings_api.domain.model.AppSettings
 import kekmech.ru.feature_app_settings_api.domain.model.AppTheme
@@ -38,6 +39,7 @@ import kekmech.ru.ui_kit_lists.ListItem
 import kekmech.ru.ui_kit_lists.SectionHeader
 import kekmech.ru.ui_kit_states.ErrorState
 import kekmech.ru.ui_preview.MpeixPreview
+import kekmech.ru.ui_theme.layout.LocalBottomNavBarPadding
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import java.net.UnknownHostException
 
@@ -52,17 +54,21 @@ internal fun MapSheetContent(
     onReloadClick: () -> Unit,
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
+    endPadding: Dp = 0.dp,
 ) {
     val sections = remember(state.markers, state.selectedTab) {
         createMapSections(state.markers, state.selectedTab)
     }
+    val bottomNavBarPadding = LocalBottomNavBarPadding.current
     Column(modifier = modifier) {
         DragHandle()
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(
-                bottom = 96.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
+                end = endPadding,
+                bottom = 16.dp + bottomNavBarPadding +
+                    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding(),
             ),
         ) {
             item(key = "tabs", contentType = "tabs") {

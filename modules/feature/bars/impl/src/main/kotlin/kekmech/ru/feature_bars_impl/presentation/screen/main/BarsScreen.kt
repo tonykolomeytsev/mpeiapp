@@ -5,6 +5,7 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -37,7 +38,9 @@ import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsState
 import kekmech.ru.lib_elm.Resource
 import kekmech.ru.ui_kit_lists.SectionHeader
 import kekmech.ru.ui_kit_states.EmptyState
+import kekmech.ru.ui_theme.layout.LocalBottomNavBarPadding
 import kekmech.ru.ui_theme.layout.adaptiveContentWidth
+import kekmech.ru.ui_theme.layout.safeSystemBars
 import kotlinx.coroutines.flow.Flow
 import kekmech.ru.res_strings.R.string as Strings
 
@@ -49,9 +52,11 @@ internal fun BarsComposeScreen(
     effects: Flow<BarsEffect>,
 ) {
     val layoutDirection = LocalLayoutDirection.current
+    val bottomNavBarPadding = LocalBottomNavBarPadding.current
     val pullToRefreshState = rememberPullToRefreshState()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = WindowInsets.safeSystemBars,
     ) { innerPadding ->
         PullToRefreshBox(
             isRefreshing = state.isLoading,
@@ -78,7 +83,7 @@ internal fun BarsComposeScreen(
                     start = innerPadding.calculateStartPadding(layoutDirection),
                     top = innerPadding.calculateTopPadding(),
                     end = innerPadding.calculateEndPadding(layoutDirection),
-                    bottom = innerPadding.calculateBottomPadding() + 80.dp,
+                    bottom = innerPadding.calculateBottomPadding() + bottomNavBarPadding.coerceAtLeast(8.dp),
                 ),
             ) {
                 item {

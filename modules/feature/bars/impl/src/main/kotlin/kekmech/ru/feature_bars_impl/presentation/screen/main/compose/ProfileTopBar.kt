@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import kekmech.ru.ui_shimmer.shimmer
+import kekmech.ru.ui_theme.layout.LocalIsCompactHeight
 import kekmech.ru.ui_theme.layout.adaptiveContentWidth
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kekmech.ru.res_strings.R.string as Strings
@@ -48,12 +49,13 @@ internal fun ProfileTopBar(
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
 ) {
+    val topPadding = if (LocalIsCompactHeight.current) 0.dp else 8.dp
     Row(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .adaptiveContentWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(start = 16.dp, end = 16.dp, top = topPadding, bottom = 8.dp),
     ) {
         val displayName = name ?: stringResource(Strings.bars_stub_student_name)
         Row(
