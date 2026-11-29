@@ -1,10 +1,14 @@
 package kekmech.ru.mpeiapp.demo.screens.components.navigationbar
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
@@ -29,13 +33,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import kekmech.ru.mpeiapp.demo.navigation.NavScreen
 import kekmech.ru.mpeiapp.demo.ui.UiKitScreen
 import kekmech.ru.ui_kit_lists.ListItem
 import kekmech.ru.ui_kit_navigationbar.floating.FloatingNavBar
 import kekmech.ru.ui_kit_navigationbar.floating.FloatingNavBarScrim
+import kekmech.ru.ui_kit_navigationbar.rail.NavRail
+import kekmech.ru.ui_theme.layout.ContentMaxWidth
+import kekmech.ru.ui_theme.layout.safeSystemBars
 import kotlinx.serialization.Serializable
+
+private val CompactHeightBreakpoint = 480.dp
+
+private data class DemoTab(
+    val iconSelected: ImageVector,
+    val iconUnselected: ImageVector,
+    val label: String,
+)
+
+private val DemoTabs = listOf(
+    DemoTab(Icons.Filled.Home, Icons.Outlined.Home, "Главная"),
+    DemoTab(Icons.Filled.DateRange, Icons.Outlined.DateRange, "Расписание"),
+    DemoTab(Icons.Filled.LocationOn, Icons.Outlined.LocationOn, "Карта"),
+    DemoTab(Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle, "Профиль"),
+)
 
 @Serializable
 internal object NavigationBarScreenNavTarget : NavScreen {
@@ -49,68 +72,87 @@ internal object NavigationBarScreenNavTarget : NavScreen {
 @Suppress("LongMethod", "MagicNumber")
 @Composable
 private fun NavigationBarScreen() {
+    var selectedItemIdx by remember { mutableIntStateOf(0) }
     UiKitScreen(
         title = "Navigation bar",
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Top),
     ) { innerPadding ->
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize(),
         ) {
-            // Content to scroll under the navigation bar and its scrim
+            val useNavRail = maxWidth >= ContentMaxWidth || maxHeight < CompactHeightBreakpoint
             val navigationBarsPadding = WindowInsets.navigationBars.asPaddingValues()
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = navigationBarsPadding.calculateBottomPadding() + 80.dp),
-            ) {
-                items(30) { idx ->
-                    ListItem(
-                        headlineText = "List item ${idx + 1}",
-                        supportingText = "Scrolls under the navigation bar",
-                    )
+            if (useNavRail) {
+                val startInsets = WindowInsets.safeSystemBars.only(WindowInsetsSides.Start)
+                Row(Modifier.fillMaxSize()) {
+                    NavRail(
+                        windowInsets = WindowInsets.safeSystemBars.only(
+                            WindowInsetsSides.Start + WindowInsetsSides.Bottom,
+                        ),
+                    ) {
+                        DemoTabs.forEachIndexed { index, tab ->
+                            Tab(
+                                selected = selectedItemIdx == index,
+                                onClick = { selectedItemIdx = index },
+                                iconSelected = tab.iconSelected,
+                                iconUnselected = tab.iconUnselected,
+                                label = tab.label,
+                            )
+                        }
+                    }
+                    LazyColumn(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .consumeWindowInsets(startInsets),
+                        contentPadding = PaddingValues(bottom = navigationBarsPadding.calculateBottomPadding()),
+                    ) {
+                        items(30) { idx ->
+                            ListItem(
+                                headlineText = "List item ${idx + 1}",
+                                supportingText = "Displayed beside the navigation rail",
+                            )
+                        }
+                    }
                 }
-            }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth(),
-            ) {
-                FloatingNavBarScrim(Modifier.matchParentSize())
-                var selectedItemIdx by remember { mutableIntStateOf(0) }
-                FloatingNavBar(
-                    modifier = Modifier
-                        .navigationBarsPadding()
-                        .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
-                ) {
-                    Tab(
-                        selected = selectedItemIdx == 0,
-                        onClick = { selectedItemIdx = 0 },
-                        iconSelected = Icons.Filled.Home,
-                        iconUnselected = Icons.Outlined.Home,
-                        label = "Главная",
-                    )
-                    Tab(
-                        selected = selectedItemIdx == 1,
-                        onClick = { selectedItemIdx = 1 },
-                        iconSelected = Icons.Filled.DateRange,
-                        iconUnselected = Icons.Outlined.DateRange,
-                        label = "Расписание",
-                    )
-                    Tab(
-                        selected = selectedItemIdx == 2,
-                        onClick = { selectedItemIdx = 2 },
-                        iconSelected = Icons.Filled.LocationOn,
-                        iconUnselected = Icons.Outlined.LocationOn,
-                        label = "Карта",
-                    )
-                    Tab(
-                        selected = selectedItemIdx == 3,
-                        onClick = { selectedItemIdx = 3 },
-                        iconSelected = Icons.Filled.AccountCircle,
-                        iconUnselected = Icons.Outlined.AccountCircle,
-                        label = "Профиль",
-                    )
+            } else {
+                Box(Modifier.fillMaxSize()) {
+                    // Content to scroll under the navigation bar and its scrim
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = navigationBarsPadding.calculateBottomPadding() + 80.dp),
+                    ) {
+                        items(30) { idx ->
+                            ListItem(
+                                headlineText = "List item ${idx + 1}",
+                                supportingText = "Scrolls under the navigation bar",
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth(),
+                    ) {
+                        FloatingNavBarScrim(Modifier.matchParentSize())
+                        FloatingNavBar(
+                            modifier = Modifier
+                                .navigationBarsPadding()
+                                .padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+                        ) {
+                            DemoTabs.forEachIndexed { index, tab ->
+                                Tab(
+                                    selected = selectedItemIdx == index,
+                                    onClick = { selectedItemIdx = index },
+                                    iconSelected = tab.iconSelected,
+                                    iconUnselected = tab.iconUnselected,
+                                    label = tab.label,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
