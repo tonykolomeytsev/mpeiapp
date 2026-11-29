@@ -1,18 +1,31 @@
 package kekmech.ru.mpeiapp.ui.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.Devices
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavEntryDecorator
 import kekmech.ru.feature_app_settings_api.IsSnowFlakesEnabledFeatureToggle
@@ -34,11 +47,26 @@ import kekmech.ru.mpeiapp.ui.main.icons.ModeHeatFilled
 import kekmech.ru.mpeiapp.ui.main.icons.NavigationIcons
 import kekmech.ru.ui_kit_navigationbar.floating.FloatingNavBar
 import kekmech.ru.ui_kit_navigationbar.floating.FloatingNavBarScrim
+import kekmech.ru.ui_kit_navigationbar.rail.NavRail
+import kekmech.ru.ui_kit_navigationbar.system.SystemNavBarScrim
+import kekmech.ru.ui_theme.layout.ContentMaxWidth
+import kekmech.ru.ui_theme.layout.LocalBottomNavBarPadding
+import kekmech.ru.ui_theme.layout.safeSystemBars
+import kekmech.ru.ui_theme.theme.MpeixTheme
 import org.koin.compose.koinInject
 import kekmech.ru.res_strings.R.string as Strings
 
+// Material 3 adaptive breakpoints: switch from bottom bar to navigation rail on medium/expanded
+// width (tablets, landscape phones) or compact height (smaller phones in landscape)
+private val RailWidthBreakpoint = ContentMaxWidth
+private val CompactHeightBreakpoint = 480.dp
+
+// Space reserved by tab screens when the floating bottom bar overlays their content
+private val BottomNavBarPadding = 80.dp
+
 /**
- * Рисует нижнюю навигацию вокруг корневых экранов табов.
+ * Рисует навигацию вокруг корневых экранов табов: плавающий нижний бар в портрете
+ * и боковой Navigation Rail слева в ландшафте и на широких экранах.
  *
  * Навигация рисуется внутри экрана, поэтому экраны, открытые поверх таба,
  * перекрывают ее так же, как раньше перекрывали MainFragment.
@@ -71,26 +99,84 @@ fun rememberMainTabsNavEntryDecorator(): NavEntryDecorator<ScreenKey> {
 }
 
 @Composable
-private fun MainTabsScaffold(
+internal fun MainTabsScaffold(
     selectedTab: BottomTab,
     onTabClick: (BottomTab) -> Unit,
     snowfallState: SnowfallState?,
     content: @Composable () -> Unit,
 ) {
-    Box(Modifier.fillMaxSize()) {
-        // Навигация плавает поверх контента, поэтому экраны табов сами добавляют отступ снизу:
-        // высоту системной навигации + 80dp
-        content()
-        MainNavigationBar(
-            selectedTab = selectedTab,
-            onTabClick = onTabClick,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val useNavRail = maxWidth >= RailWidthBreakpoint || maxHeight < CompactHeightBreakpoint
+        if (useNavRail) {
+            MainTabsRailLayout(
+                selectedTab = selectedTab,
+                onTabClick = onTabClick,
+                content = content,
+            )
+        } else {
+            MainTabsBottomBarLayout(
+                selectedTab = selectedTab,
+                onTabClick = onTabClick,
+                content = content,
+            )
+        }
         if (snowfallState != null) {
             Snowfall(
                 state = snowfallState,
                 color = if (isSystemInDarkTheme()) SnowFlakeColorDark else SnowFlakeColorLight,
                 modifier = Modifier.fillMaxSize(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun MainTabsBottomBarLayout(
+    selectedTab: BottomTab,
+    onTabClick: (BottomTab) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    Box(Modifier.fillMaxSize()) {
+        // Навигация плавает поверх контента, поэтому экраны табов добавляют отступ снизу
+        // из LocalBottomNavBarPadding поверх системной навигации
+        CompositionLocalProvider(LocalBottomNavBarPadding provides BottomNavBarPadding) {
+            content()
+        }
+        MainNavigationBar(
+            selectedTab = selectedTab,
+            onTabClick = onTabClick,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
+    }
+}
+
+@Composable
+private fun MainTabsRailLayout(
+    selectedTab: BottomTab,
+    onTabClick: (BottomTab) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val startInsets = WindowInsets.safeSystemBars.only(WindowInsetsSides.Start)
+    val scrimInsets = WindowInsets.tappableElement.only(WindowInsetsSides.Bottom + WindowInsetsSides.End)
+    Row(Modifier.fillMaxSize()) {
+        MainNavigationRail(
+            selectedTab = selectedTab,
+            onTabClick = onTabClick,
+        )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .consumeWindowInsets(startInsets),
+        ) {
+            CompositionLocalProvider(LocalBottomNavBarPadding provides 0.dp) {
+                content()
+            }
+            // In rail mode there is no FloatingNavBarScrim at the bottom, so 3-button system nav
+            // on the bottom (tablets) or end edge (phones in landscape) uses the system scrim.
+            SystemNavBarScrim(
+                modifier = Modifier.fillMaxSize(),
+                windowInsets = scrimInsets,
             )
         }
     }
@@ -126,6 +212,25 @@ private fun MainNavigationBar(
     }
 }
 
+@Composable
+private fun MainNavigationRail(
+    selectedTab: BottomTab,
+    onTabClick: (BottomTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    NavRail(modifier = modifier) {
+        BottomTab.entries.forEach { tab ->
+            Tab(
+                selected = tab == selectedTab,
+                onClick = { onTabClick(tab) },
+                iconSelected = tab.iconSelected,
+                iconUnselected = tab.iconUnselected,
+                label = stringResource(tab.label),
+            )
+        }
+    }
+}
+
 private val BottomTab.iconSelected: ImageVector
     get() = when (this) {
         BottomTab.DASHBOARD -> NavigationIcons.ModeHeatFilled
@@ -149,3 +254,33 @@ private val BottomTab.label: Int
         BottomTab.MAP -> Strings.navigation_name_map
         BottomTab.PROFILE -> Strings.navigation_name_profile
     }
+
+@PreviewLightDark
+@Composable
+private fun MainTabsScaffoldPortraitPreview() {
+    MpeixTheme {
+        MainTabsScaffold(
+            selectedTab = BottomTab.DASHBOARD,
+            onTabClick = {},
+            snowfallState = null,
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(MpeixTheme.palette.surface),
+            )
+        }
+    }
+}
+
+@Preview(device = "spec:width=891dp,height=411dp,dpi=420")
+@Composable
+private fun MainTabsScaffoldLandscapePreview() {
+    MainTabsScaffoldPortraitPreview()
+}
+
+@Preview(device = Devices.TABLET)
+@Composable
+private fun MainTabsScaffoldTabletPreview() {
+    MainTabsScaffoldPortraitPreview()
+}
