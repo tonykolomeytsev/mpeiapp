@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.CameraPosition
@@ -47,6 +48,7 @@ internal fun MapContent(
     bottomPadding: Dp,
     onMapLoaded: () -> Unit,
     modifier: Modifier = Modifier,
+    endPadding: Dp = 0.dp,
 ) {
     val context = LocalContext.current
     val properties = remember(mapAppearanceType) {
@@ -66,7 +68,7 @@ internal fun MapContent(
         properties = properties,
         uiSettings = DefaultMapUiSettings,
         onMapLoaded = onMapLoaded,
-        contentPadding = PaddingValues(bottom = bottomPadding),
+        contentPadding = PaddingValues(end = endPadding, bottom = bottomPadding),
     ) {
         markers.forEach { marker ->
             val markerState = markerStates[marker.uid] ?: return@forEach

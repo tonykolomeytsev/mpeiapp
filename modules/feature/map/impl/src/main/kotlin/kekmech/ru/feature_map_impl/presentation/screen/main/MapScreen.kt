@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -35,6 +36,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -56,6 +58,8 @@ import kekmech.ru.feature_map_impl.presentation.screen.main.ext.toMarkerType
 import kekmech.ru.lib_elm_compose.EffectHandler
 import kekmech.ru.ui_preview.MpeixPreview
 import kekmech.ru.ui_theme.layout.ContentMaxWidth
+import kekmech.ru.ui_theme.layout.LocalBottomNavBarPadding
+import kekmech.ru.ui_theme.layout.safeSystemBars
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -68,7 +72,7 @@ import kekmech.ru.res_strings.R.string as Strings
 
 private const val MAP_START_UP_DELAY = 100L // ms
 private const val MAX_OVERLAY_ALPHA = 0.5f
-private val SheetPeekHeight = 200.dp
+private val SheetBasePeekHeight = 120.dp
 private val SheetCornerRadius = 16.dp
 
 internal sealed interface MapAction {
@@ -148,13 +152,20 @@ internal fun MapScreen(
         onDispose { SavedCameraPosition.value = cameraPositionState.position }
     }
 
+    val layoutDirection = LocalLayoutDirection.current
+    val bottomNavBarPadding = LocalBottomNavBarPadding.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Expanded sheet stops under the status bar, while the map is drawn behind it
         val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-        // Collapsed sheet peeks above the floating navigation bar
+        // Collapsed sheet peeks above the floating navigation bar (or system nav bar in rail mode)
         val navigationBarHeight = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-        val sheetPeekHeight = SheetPeekHeight + navigationBarHeight
+        val endSafePadding = WindowInsets.safeSystemBars.asPaddingValues().calculateEndPadding(layoutDirection)
+        val sheetPeekHeight = SheetBasePeekHeight + bottomNavBarPadding + navigationBarHeight
         val sheetHeight = maxHeight - statusBarHeight
+        // When the centered sheet reaches the end edge on narrow landscape phones, pad its content
+        // away from a right-side 3-button bar or display cutout without over-padding wide screens
+        val sheetEndMargin = ((maxWidth - ContentMaxWidth) / 2).coerceAtLeast(0.dp)
+        val sheetEndInset = (endSafePadding - sheetEndMargin).coerceAtLeast(0.dp)
         val collapsedOffset = with(density) { (maxHeight - sheetPeekHeight).toPx() }
         val expandedOffset = with(density) { statusBarHeight.toPx() }
         val cornerRadius by animateDpAsState(
@@ -172,6 +183,7 @@ internal fun MapScreen(
                         .fillMaxWidth()
                         .height(sheetHeight),
                     listState = listState,
+                    endPadding = sheetEndInset,
                 )
             },
             scaffoldState = scaffoldState,
@@ -199,6 +211,7 @@ internal fun MapScreen(
                         mapAppearanceType = mapAppearanceType,
                         markerIcon = markerIcon,
                         bottomPadding = sheetPeekHeight,
+                        endPadding = endSafePadding,
                         onMapLoaded = { onAction(MapAction.MapLoaded) },
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -261,6 +274,12 @@ private fun MapScreenPreview() {
             onAction = { /* no-op */ },
         )
     }
+}
+
+@Composable
+@Preview(device = "spec:width=891dp,height=411dp,dpi=420")
+private fun MapScreenLandscapePreview() {
+    MapScreenPreview()
 }
 
 @Composable
