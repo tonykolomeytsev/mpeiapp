@@ -6,22 +6,29 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsEndWidth
+import androidx.compose.foundation.layout.windowInsetsStartWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kekmech.ru.ui_kit_navigationbar.floating.FloatingNavBarPalette
 import kekmech.ru.ui_kit_navigationbar.floating.FloatingNavBarScrim
+import kekmech.ru.ui_kit_navigationbar.floating.horizontalScrimBrush
 import kekmech.ru.ui_kit_navigationbar.floating.scrimBrush
 import kekmech.ru.ui_theme.theme.MpeixTheme
 
@@ -32,32 +39,56 @@ import kekmech.ru.ui_theme.theme.MpeixTheme
  * scrolled under them. The system bar itself is transparent: the app is drawn edge-to-edge
  * and doesn't let the system draw its own scrim.
  *
- * The scrim is as tall as the 3-button bar and isn't drawn at all with gesture navigation.
- * It fades in at the top of the bar, so the content laid out right above the bar
- * with `navigationBarsPadding()` is never covered. The color is the same as in [FloatingNavBarScrim].
+ * Supports all 3-button bar placements: bottom (portrait phones and tablets) as well as start/end
+ * edges (phones in landscape). The scrim is not drawn at all with gesture navigation because
+ * [WindowInsets.tappableElement] is empty there. The color matches [FloatingNavBarScrim].
  *
- * Place the scrim at the bottom of the screen, on top of the content:
+ * Place the scrim over the screen content filling the container:
  * ```kotlin
  * Box(Modifier.fillMaxSize()) {
  *     content()
- *     SystemNavBarScrim(Modifier.align(Alignment.BottomCenter))
+ *     SystemNavBarScrim(Modifier.fillMaxSize())
  * }
  * ```
  *
  * The scrim doesn't consume touches.
  *
- * @param modifier the [Modifier] to be applied to this scrim
+ * @param modifier the [Modifier] to be applied to this scrim container
+ * @param windowInsets tappable insets to cover, defaults to [WindowInsets.tappableElement]. Pass
+ * `WindowInsets.tappableElement.only(...)` to exclude edges already covered by another surface
+ * (for example, a docked navigation rail on the start edge)
  */
 @Composable
-public fun SystemNavBarScrim(modifier: Modifier = Modifier) {
+public fun SystemNavBarScrim(
+    modifier: Modifier = Modifier,
+    windowInsets: WindowInsets = WindowInsets.tappableElement,
+) {
     // Tappable element insets are empty with gesture navigation: the gesture area isn't tappable
-    SystemNavBarScrimContent(modifier.windowInsetsBottomHeight(WindowInsets.tappableElement))
+    Box(modifier = modifier) {
+        BottomSystemNavBarScrim(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .windowInsetsBottomHeight(windowInsets),
+        )
+        SideSystemNavBarScrim(
+            isStart = true,
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .windowInsetsStartWidth(windowInsets),
+        )
+        SideSystemNavBarScrim(
+            isStart = false,
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .windowInsetsEndWidth(windowInsets),
+        )
+    }
 }
 
 @Composable
-private fun SystemNavBarScrimContent(modifier: Modifier = Modifier) {
+private fun BottomSystemNavBarScrim(modifier: Modifier = Modifier) {
     val color = FloatingNavBarPalette.Default.scrim
-    val fadeHeight = with(LocalDensity.current) { ScrimFadeHeight.toPx() }
+    val fadeHeight = with(LocalDensity.current) { ScrimFadeSize.toPx() }
     val brush = remember(color, fadeHeight) { scrimBrush(color, endY = fadeHeight) }
     Spacer(
         modifier
@@ -66,7 +97,44 @@ private fun SystemNavBarScrimContent(modifier: Modifier = Modifier) {
     )
 }
 
-private val ScrimFadeHeight = 16.dp
+@Composable
+private fun SideSystemNavBarScrim(
+    isStart: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val color: Color = FloatingNavBarPalette.Default.scrim
+    val fadeWidth = with(LocalDensity.current) { ScrimFadeSize.toPx() }
+    Spacer(
+        modifier
+            .fillMaxHeight()
+            .drawWithCache {
+                if (size.width <= 0f) {
+                    onDrawBehind { /* no-op */ }
+                } else {
+                    val isPhysicalLeft = (layoutDirection == LayoutDirection.Ltr) == isStart
+                    val clampedFade = fadeWidth.coerceAtMost(size.width)
+                    val brush = if (isPhysicalLeft) {
+                        horizontalScrimBrush(
+                            color = color,
+                            startX = (size.width - clampedFade).coerceAtLeast(0f),
+                            endX = size.width,
+                            reversed = true,
+                        )
+                    } else {
+                        horizontalScrimBrush(
+                            color = color,
+                            startX = 0f,
+                            endX = clampedFade,
+                            reversed = false,
+                        )
+                    }
+                    onDrawBehind { drawRect(brush) }
+                }
+            },
+    )
+}
+
+private val ScrimFadeSize = 16.dp
 
 @Composable
 @PreviewLightDark
@@ -95,7 +163,7 @@ private fun SystemNavBarScrimPreview() {
                 }
             }
             // Previews have no system bars, so the scrim gets the height of the 3-button bar
-            SystemNavBarScrimContent(
+            BottomSystemNavBarScrim(
                 Modifier
                     .align(Alignment.BottomCenter)
                     .height(48.dp),
