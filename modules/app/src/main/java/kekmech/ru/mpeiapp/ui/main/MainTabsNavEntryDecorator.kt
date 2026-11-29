@@ -51,6 +51,7 @@ import kekmech.ru.ui_kit_navigationbar.rail.NavRail
 import kekmech.ru.ui_kit_navigationbar.system.SystemNavBarScrim
 import kekmech.ru.ui_theme.layout.ContentMaxWidth
 import kekmech.ru.ui_theme.layout.LocalBottomNavBarPadding
+import kekmech.ru.ui_theme.layout.LocalIsCompactHeight
 import kekmech.ru.ui_theme.layout.safeSystemBars
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import org.koin.compose.koinInject
@@ -106,19 +107,22 @@ internal fun MainTabsScaffold(
     content: @Composable () -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val useNavRail = maxWidth >= RailWidthBreakpoint || maxHeight < CompactHeightBreakpoint
-        if (useNavRail) {
-            MainTabsRailLayout(
-                selectedTab = selectedTab,
-                onTabClick = onTabClick,
-                content = content,
-            )
-        } else {
-            MainTabsBottomBarLayout(
-                selectedTab = selectedTab,
-                onTabClick = onTabClick,
-                content = content,
-            )
+        val isCompactHeight = maxHeight < CompactHeightBreakpoint
+        val useNavRail = maxWidth >= RailWidthBreakpoint || isCompactHeight
+        CompositionLocalProvider(LocalIsCompactHeight provides isCompactHeight) {
+            if (useNavRail) {
+                MainTabsRailLayout(
+                    selectedTab = selectedTab,
+                    onTabClick = onTabClick,
+                    content = content,
+                )
+            } else {
+                MainTabsBottomBarLayout(
+                    selectedTab = selectedTab,
+                    onTabClick = onTabClick,
+                    content = content,
+                )
+            }
         }
         if (snowfallState != null) {
             Snowfall(

@@ -18,6 +18,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,6 +60,7 @@ import kekmech.ru.ui_kit_states.EmptyState
 import kekmech.ru.ui_kit_states.ErrorState
 import kekmech.ru.ui_preview.MpeixPreview
 import kekmech.ru.ui_theme.layout.LocalBottomNavBarPadding
+import kekmech.ru.ui_theme.layout.LocalIsCompactHeight
 import kekmech.ru.ui_theme.layout.adaptiveContentWidth
 import kekmech.ru.ui_theme.layout.safeSystemBars
 import kekmech.ru.ui_theme.theme.MpeixTheme
@@ -109,6 +111,7 @@ internal fun DashboardScreen(
     }
 
     val bottomNavBarPadding = LocalBottomNavBarPadding.current
+    val headerTopPadding = if (LocalIsCompactHeight.current) 0.dp else 12.dp
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MpeixTheme.palette.surface,
@@ -137,7 +140,7 @@ internal fun DashboardScreen(
                 state = listState,
                 contentPadding = PaddingValues(
                     start = innerPadding.calculateStartPadding(layoutDirection),
-                    top = innerPadding.calculateTopPadding(),
+                    top = innerPadding.calculateTopPadding() + headerTopPadding,
                     end = innerPadding.calculateEndPadding(layoutDirection),
                     bottom = innerPadding.calculateBottomPadding() + bottomNavBarPadding,
                 ),
@@ -367,11 +370,13 @@ private fun DashboardScreenInNDaysPreview() {
 @Composable
 private fun DashboardScreenLandscapePreview() {
     MpeixPreview {
-        DashboardScreen(
-            state = PreviewState,
-            scrollToTopRequests = emptyFlow(),
-            onAction = { /* no-op */ },
-        )
+        CompositionLocalProvider(LocalIsCompactHeight provides true) {
+            DashboardScreen(
+                state = PreviewState,
+                scrollToTopRequests = emptyFlow(),
+                onAction = { /* no-op */ },
+            )
+        }
     }
 }
 

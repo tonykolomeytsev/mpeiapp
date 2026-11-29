@@ -18,6 +18,12 @@ import androidx.compose.ui.unit.dp
 public val LocalBottomNavBarPadding: ProvidableCompositionLocal<Dp> = compositionLocalOf { 0.dp }
 
 /**
+ * Whether the window has compact height (`< 480.dp`, e.g. phone in landscape or short split-screen),
+ * where vertical space is limited and top headers use tighter vertical padding.
+ */
+public val LocalIsCompactHeight: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
+
+/**
  * Union of [WindowInsets.systemBars] and [WindowInsets.displayCutout] (excluding IME),
  * so content stays clear of both system bars and camera cutouts in portrait and landscape.
  */

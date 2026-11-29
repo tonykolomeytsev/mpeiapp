@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +41,7 @@ import kekmech.ru.feature_schedule_ui.compose.ScheduleWeeksStrip
 import kekmech.ru.feature_schedule_ui.compose.toUiModel
 import kekmech.ru.ui_preview.MpeixPreview
 import kekmech.ru.ui_theme.layout.LocalBottomNavBarPadding
+import kekmech.ru.ui_theme.layout.LocalIsCompactHeight
 import kekmech.ru.ui_theme.layout.adaptiveContentWidth
 import kekmech.ru.ui_theme.layout.safeSystemBars
 import kekmech.ru.ui_theme.theme.MpeixTheme
@@ -148,6 +150,7 @@ private fun ScheduleHeader(
 ) {
     val daysOfWeek = stringArrayResource(StringArrays.days_of_week)
     val months = stringArrayResource(StringArrays.months)
+    val headerTopPadding = if (LocalIsCompactHeight.current) 4.dp else 16.dp
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -160,7 +163,7 @@ private fun ScheduleHeader(
             },
             style = MpeixTheme.typography.headlineSmall,
             color = MpeixTheme.palette.onSurface,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = headerTopPadding),
         )
         Text(
             text = ui.weekOfSemester?.let { weekOfSemesterText(it) }.orEmpty(),
@@ -251,7 +254,9 @@ private fun ScheduleScreenPreview() {
 @Preview(device = "spec:width=891dp,height=411dp,dpi=420")
 @Composable
 private fun ScheduleScreenLandscapePreview() {
-    ScheduleScreenPreview()
+    CompositionLocalProvider(LocalIsCompactHeight provides true) {
+        ScheduleScreenPreview()
+    }
 }
 
 @PreviewLightDark
