@@ -19,7 +19,6 @@ public sealed class NavRailForm {
     internal abstract val indicatorWidth: Dp @Composable @ReadOnlyComposable get
     internal abstract val indicatorHeight: Dp @Composable @ReadOnlyComposable get
     internal abstract val indicatorShape: Shape @Composable @ReadOnlyComposable get
-    internal abstract val tabShape: Shape @Composable @ReadOnlyComposable get
     internal abstract val contentPadding: PaddingValues @Composable @ReadOnlyComposable get
     internal abstract val tabContentPadding: PaddingValues @Composable @ReadOnlyComposable get
     internal abstract val tabSpacing: Dp @Composable @ReadOnlyComposable get
@@ -33,7 +32,6 @@ public sealed class NavRailForm {
         override val indicatorWidth: Dp @Composable @ReadOnlyComposable get() = 56.dp
         override val indicatorHeight: Dp @Composable @ReadOnlyComposable get() = 32.dp
         override val indicatorShape: Shape @Composable @ReadOnlyComposable get() = RoundedCornerShape(percent = 50)
-        override val tabShape: Shape @Composable @ReadOnlyComposable get() = RoundedCornerShape(12.dp)
         override val contentPadding: PaddingValues
             @Composable @ReadOnlyComposable get() = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
         override val tabContentPadding: PaddingValues

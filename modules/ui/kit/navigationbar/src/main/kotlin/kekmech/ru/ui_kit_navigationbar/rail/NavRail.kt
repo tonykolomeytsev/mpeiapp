@@ -1,8 +1,15 @@
 package kekmech.ru.ui_kit_navigationbar.rail
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.Interaction
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -42,15 +50,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import kekmech.ru.ui_theme.layout.safeSystemBars
 import kekmech.ru.ui_theme.theme.MpeixTheme
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlin.math.roundToInt
 
 /**
  * # NavRail
@@ -90,7 +106,8 @@ public fun NavRail(
                 .width(form.width)
                 .verticalScroll(rememberScrollState())
                 .padding(form.contentPadding)
-                .selectableGroup(),
+                .selectableGroup()
+                .semantics { isTraversalGroup = true },
             verticalArrangement = Arrangement.spacedBy(form.tabSpacing, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -113,6 +130,9 @@ public class NavRailScope internal constructor(
     /**
      * Destination tab of the [NavRail].
      *
+     * Follows M3 `NavigationRailItem` behavior: the whole tab is clickable, while the ripple is drawn
+     * only inside the indicator pill, and the indicator fades in and expands from the center when selected.
+     *
      * @param selected whether this tab is selected
      * @param onClick called when this tab is clicked
      * @param iconSelected icon displayed when the tab is selected
@@ -130,9 +150,20 @@ public class NavRailScope internal constructor(
         modifier: Modifier = Modifier,
     ) {
         val form = form
-        val indicatorColor by animateColorAsState(
-            targetValue = if (selected) palette.selectedTabBackground else palette.background.copy(alpha = 0f),
-            label = "NavRailTabIndicator",
+        val palette = palette
+        val interactionSource = remember { MutableInteractionSource() }
+        val indicatorInteractionSource = remember(interactionSource) {
+            IndicatorInteractionSource(interactionSource)
+        }
+        val indicatorAlpha = animateFloatAsState(
+            targetValue = if (selected) 1f else 0f,
+            animationSpec = IndicatorAlphaAnimationSpec,
+            label = "NavRailTabIndicatorAlpha",
+        )
+        val indicatorWidthFraction = animateFloatAsState(
+            targetValue = if (selected) 1f else 0f,
+            animationSpec = IndicatorWidthAnimationSpec,
+            label = "NavRailTabIndicatorWidth",
         )
         val contentColor by animateColorAsState(
             targetValue = if (selected) palette.selectedContent else palette.unselectedContent,
@@ -141,12 +172,14 @@ public class NavRailScope internal constructor(
         Column(
             modifier = modifier
                 .fillMaxWidth()
-                .clip(form.tabShape)
-                .clickable(
-                    role = Role.Tab,
+                .selectable(
+                    selected = selected,
                     onClick = onClick,
+                    role = Role.Tab,
+                    interactionSource = interactionSource,
+                    indication = null,
                 )
-                .semantics { this.selected = selected }
+                .onPlaced { indicatorInteractionSource.tabCoordinates = it }
                 .padding(form.tabContentPadding),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -154,9 +187,31 @@ public class NavRailScope internal constructor(
             Box(
                 modifier = Modifier
                     .size(width = form.indicatorWidth, height = form.indicatorHeight)
-                    .background(color = indicatorColor, shape = form.indicatorShape),
+                    .onPlaced { indicatorInteractionSource.indicatorCoordinates = it },
                 contentAlignment = Alignment.Center,
             ) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .layout { measurable, constraints ->
+                            // Spring may undershoot below zero when the indicator collapses
+                            val fraction = indicatorWidthFraction.value.coerceAtLeast(0f)
+                            val width = (constraints.maxWidth * fraction).roundToInt()
+                            val placeable = measurable.measure(Constraints.fixed(width, constraints.maxHeight))
+                            layout(constraints.maxWidth, constraints.maxHeight) {
+                                placeable.placeRelative((constraints.maxWidth - width) / 2, 0)
+                            }
+                        }
+                        .graphicsLayer { alpha = indicatorAlpha.value }
+                        .background(color = palette.selectedTabBackground, shape = form.indicatorShape),
+                )
+                // Ripple always takes the full indicator size, so it doesn't follow the width animation
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(form.indicatorShape)
+                        .indication(indicatorInteractionSource, LocalIndication.current),
+                )
                 Icon(
                     imageVector = if (selected) iconSelected else iconUnselected,
                     contentDescription = null,
@@ -173,6 +228,45 @@ public class NavRailScope internal constructor(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+// M3 standard motion scheme: DefaultEffects for the indicator alpha, FastSpatial for its width
+private val IndicatorAlphaAnimationSpec = spring<Float>(dampingRatio = 1f, stiffness = 1600f)
+private val IndicatorWidthAnimationSpec = spring<Float>(dampingRatio = 0.9f, stiffness = 1400f)
+
+/**
+ * Re-maps presses from the coordinates of the whole tab into the coordinates of the indicator,
+ * so the ripple drawn inside the indicator starts under the finger.
+ *
+ * Same idea as M3 internal `MappedInteractionSource`, but the offset is taken from the actual layout.
+ */
+private class IndicatorInteractionSource(
+    tabInteractionSource: InteractionSource,
+) : InteractionSource {
+
+    var tabCoordinates: LayoutCoordinates? = null
+    var indicatorCoordinates: LayoutCoordinates? = null
+
+    private val mappedPresses = mutableMapOf<PressInteraction.Press, PressInteraction.Press>()
+
+    override val interactions: Flow<Interaction> = tabInteractionSource.interactions.map { interaction ->
+        when (interaction) {
+            is PressInteraction.Press -> mapPress(interaction).also { mappedPresses[interaction] = it }
+            is PressInteraction.Release -> mappedPresses.remove(interaction.press)
+                ?.let(PressInteraction::Release)
+                ?: interaction
+            is PressInteraction.Cancel -> mappedPresses.remove(interaction.press)
+                ?.let(PressInteraction::Cancel)
+                ?: interaction
+            else -> interaction
+        }
+    }
+
+    private fun mapPress(press: PressInteraction.Press): PressInteraction.Press {
+        val tab = tabCoordinates?.takeIf { it.isAttached } ?: return press
+        val indicator = indicatorCoordinates?.takeIf { it.isAttached } ?: return press
+        return PressInteraction.Press(indicator.localPositionOf(tab, press.pressPosition))
     }
 }
 
