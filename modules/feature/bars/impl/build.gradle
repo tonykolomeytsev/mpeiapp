@@ -1,6 +1,7 @@
 plugins {
     alias(mpeix.plugins.feature.impl.compose)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 dependencies {
@@ -23,7 +24,9 @@ dependencies {
     implementation(libs.koin.core)
     implementation(libs.koin.compose)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.work.runtime)
+    implementation(libs.squareup.retrofit)
     implementation(libs.vivid.elmslie.core)
     implementation(libs.timber)
 
@@ -31,6 +34,8 @@ dependencies {
     implementation(project(":ext_koin"))
     implementation(project(":lib_app_info"))
     implementation(project(":lib_app_lifecycle"))
+    implementation(project(":lib_feature_toggles"))
+    implementation(project(":lib_network"))
     implementation(project(":feature_app_settings_api"))
     implementation(project(":feature_bars_api"))
 

@@ -11,6 +11,11 @@ public enum class BackendServiceUrl(
         stagingEndpoint = "https://dev-api.kekmech.com/mpeix/schedule/",
         mockEndpoint = "http://localhost:8080/schedule/",
     ),
+    STUDY(
+        prodEndpoint = "https://api.kekmech.com/mpeix/study/",
+        stagingEndpoint = "https://dev-api.kekmech.com/mpeix/study/",
+        mockEndpoint = "http://localhost:8080/study/",
+    ),
     MAP(
         prodEndpoint = "https://raw.githubusercontent.com/tonykolomeytsev/mpeiapp/master/statics/map/",
         stagingEndpoint = "https://raw.githubusercontent.com/tonykolomeytsev/mpeiapp/dev/statics/map/",
