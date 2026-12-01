@@ -201,10 +201,15 @@
     <string name="bars_stub_login_description">Logging into BARS in the app, after which all information is viewed here</string>
     <string name="bars_stub_login_button">Login to BARS</string>
     <string name="bars_showing_from_cache">Showing cached data</string>
+    <string name="bars_showing_from_cache_mandatory_questionnaires">Mandatory questionnaires required</string>
     <string name="bars_showing_from_cache_processing_failed">Unable to process data</string>
     <string name="bars_showing_from_cache_logged_out">BARS session has expired</string>
     <string name="bars_showing_from_cache_network">Problems with internet connection</string>
     <string name="bars_showing_from_cache_login">Log in</string>
+    <string name="bars_showing_from_cache_open">Open</string>
+    <string name="bars_mandatory_questionnaires_title">Complete BARS questionnaires</string>
+    <string name="bars_mandatory_questionnaires_description">To continue using BARS, you need to complete the mandatory questionnaires on the website</string>
+    <string name="bars_mandatory_questionnaires_open">Open BARS</string>
     <string name="bars_updated_at">Updated %s</string>
     <string name="bars_disciplines_header">Disciplines</string>
     <string name="bars_disciplines_empty_title">Nothing here yet</string>

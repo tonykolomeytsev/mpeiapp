@@ -12,12 +12,15 @@ internal fun LoginError.text(): String =
         is LoginError.InvalidCode -> "Неверный код"
         is LoginError.CodeExpired -> "Код устарел. Отправьте новый код"
         is LoginError.AttemptExpired -> "Время на вход истекло. Введите пароль ещё раз"
-        is LoginError.Rejected -> message ?: "Сайт БАРС отклонил вход"
+        is LoginError.Rejected -> message?.takeIf { it.isNotBlank() } ?: "Сайт БАРС отклонил вход"
         is LoginError.Sdk -> error.text()
-        else -> "Произошла ошибка"
     }
 
 private fun SdkError.text(): String {
+    if (this is SdkError.MandatoryQuestionnaires) {
+        return message?.takeIf { it.isNotBlank() }
+            ?: "Для продолжения работы в БАРС необходимо заполнить обязательные анкеты на сайте"
+    }
     val message = when (this) {
         is SdkError.NoConnection -> "Нет подключения к интернету"
         is SdkError.Timeout -> "Сайт БАРС не отвечает"

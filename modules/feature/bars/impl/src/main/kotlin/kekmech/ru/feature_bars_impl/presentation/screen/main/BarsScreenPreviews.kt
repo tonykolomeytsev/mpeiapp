@@ -55,6 +55,22 @@ private fun BarsScreenProcessingFailedPreview() = BarsScreenPreview(
 
 @PreviewLightDark
 @Composable
+private fun BarsScreenMandatoryQuestionnairesPreview() = BarsScreenPreview(
+    BarsState(
+        profile = PreviewProfile,
+        showingFromCacheReasons = setOf(
+            ShowingFromCacheReason.MandatoryQuestionnaires(
+                "https://bars.mpei.ru/bars_web/US_Q/QuestionnaireAnswer/ListQuestionnaireAnswer"
+            )
+        ),
+        disciplines = Resource.Data(PreviewDisciplines),
+        semesterName = PreviewSemester,
+        disciplinesUpdatedAt = PreviewUpdatedAt,
+    )
+)
+
+@PreviewLightDark
+@Composable
 private fun BarsScreenLoadingPreview() = BarsScreenPreview(BarsState())
 
 @PreviewLightDark

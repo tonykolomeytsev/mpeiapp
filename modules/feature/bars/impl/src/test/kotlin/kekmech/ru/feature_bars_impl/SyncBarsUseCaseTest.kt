@@ -114,6 +114,34 @@ internal class SyncBarsUseCaseTest : StringSpec({
         sdk.attendance.refreshed.shouldBeEmpty()
     }
 
+    "Mandatory questionnaires block study refresh: no attendance request, and no retry today" {
+        val sdk = FakeSdk(account("a", AccountStatus.SignedIn, "a1"))
+        sdk.study.results[profile("a", "a1")] = RefreshResult.Failed(
+            SdkError.MandatoryQuestionnaires(
+                diagnosticId = Diagnostic,
+                url = "https://bars.mpei.ru/bars_web/US_Q/QuestionnaireAnswer/ListQuestionnaireAnswer",
+                message = "Для продолжения работы в БАРС необходимо заполнить обязательные анкеты.",
+            )
+        )
+
+        sync(sdk).shouldBeTrue()
+
+        sdk.attendance.refreshed.shouldBeEmpty()
+    }
+
+    "Mandatory questionnaires block attendance refresh: no retry today" {
+        val sdk = FakeSdk(account("a", AccountStatus.SignedIn, "a1"))
+        sdk.attendance.result = RefreshResult.Failed(
+            SdkError.MandatoryQuestionnaires(
+                diagnosticId = Diagnostic,
+                url = "https://bars.mpei.ru/bars_web/US_Q/QuestionnaireAnswer/ListQuestionnaireAnswer",
+                message = null,
+            )
+        )
+
+        sync(sdk).shouldBeTrue()
+    }
+
     "The refreshed grades brought a new semester: its attendance is refreshed" {
         val sdk = FakeSdk(account("a", AccountStatus.SignedIn, "a1"))
         sdk.study.semesterAfterRefresh = SemesterId("28")

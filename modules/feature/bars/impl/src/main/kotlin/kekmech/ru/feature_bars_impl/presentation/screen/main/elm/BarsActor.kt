@@ -144,7 +144,8 @@ internal class BarsActor(
                     // The first emission is the cache, so this doesn't wait for the grades refresh.
                     // If the refresh brings a new semester, its attendance loads by itself as it has no cache
                     launch {
-                        val semesterId = sdk.bars.study.academicPerformance(id).first().value?.current?.info?.id
+                        val semesterId =
+                            sdk.bars.study.academicPerformance(id).first().value?.current?.info?.id
                         if (semesterId != null) sdk.bars.attendance.refreshSummary(id, semesterId)
                     }
                 }
@@ -195,25 +196,6 @@ internal class BarsActor(
         return SdkErrorException(error)
     }
 
-    /** Why this resource shows the cached value. Nothing to tell when there is no cached value yet. */
-    private fun SdkResource<*>.cacheReasons(): Set<ShowingFromCacheReason> = buildSet {
-        if (value == null) return@buildSet
-        if (completeness == Completeness.Partial) add(ShowingFromCacheReason.ProcessingFailed)
-        val error = (refresh as? RefreshState.Failed)?.error ?: return@buildSet
-        add(
-            when (error) {
-                is SdkError.NoConnection,
-                is SdkError.Timeout,
-                is SdkError.SiteUnavailable -> ShowingFromCacheReason.NetworkError
-
-                is SdkError.SessionExpired,
-                is SdkError.SignedOut -> ShowingFromCacheReason.SessionExpired
-
-                else -> ShowingFromCacheReason.ProcessingFailed
-            }
-        )
-    }
-
     private fun Profile.toBarsProfile(): BarsProfile =
         BarsProfile(
             // "Иван Иванов" for the top bar, the full name has the patronymic too
@@ -221,4 +203,27 @@ internal class BarsActor(
                 .ifEmpty { firstLastName(fullName) },
             group = group.orEmpty(),
         )
+}
+
+/** Why this resource shows the cached value. Nothing to tell when there is no cached value yet. */
+internal fun SdkResource<*>.cacheReasons(): Set<ShowingFromCacheReason> = buildSet {
+    if (value == null) return@buildSet
+    if (completeness == Completeness.Partial) add(ShowingFromCacheReason.ProcessingFailed)
+    val error = (refresh as? RefreshState.Failed)?.error ?: return@buildSet
+    add(
+        when (error) {
+            is SdkError.NoConnection,
+            is SdkError.Timeout,
+            is SdkError.SiteUnavailable -> ShowingFromCacheReason.NetworkError
+
+            is SdkError.SessionExpired,
+            is SdkError.SignedOut -> ShowingFromCacheReason.SessionExpired
+
+            is SdkError.MandatoryQuestionnaires -> ShowingFromCacheReason.MandatoryQuestionnaires(
+                error.url
+            )
+
+            else -> ShowingFromCacheReason.ProcessingFailed
+        }
+    )
 }

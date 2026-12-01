@@ -49,7 +49,7 @@ internal class SyncBarsUseCase(
         return attendance !is RefreshResult.Failed || !attendance.error.mayPass()
     }
 
-    /** The session is over or the site changed: another try today won't help */
+    /** The session is over, the site changed, or mandatory questionnaires block access: another try today won't help */
     private fun SdkError.mayPass(): Boolean =
         when (this) {
             is SdkError.NoConnection,

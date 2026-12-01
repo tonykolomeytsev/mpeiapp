@@ -27,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
@@ -43,14 +44,16 @@ import io.github.tonykolomeytsev.mpeix.sdk.SiteDate
 import io.github.tonykolomeytsev.mpeix.sdk.SiteTime
 import kekmech.ru.ext_kotlin.capitalizeSafe
 import kekmech.ru.feature_bars_impl.data.sdk.SdkErrorException
+import kekmech.ru.feature_bars_impl.presentation.compose.BarsErrorState
 import kekmech.ru.feature_bars_impl.presentation.compose.StackPart
 import kekmech.ru.feature_bars_impl.presentation.compose.StackedBar
 import kekmech.ru.feature_bars_impl.presentation.compose.UpdatedAtCaption
 import kekmech.ru.feature_bars_impl.presentation.compose.formatPercent
+import kekmech.ru.feature_bars_impl.presentation.compose.mandatoryQuestionnairesError
+import kekmech.ru.feature_bars_impl.presentation.openUrlSafely
 import kekmech.ru.lib_elm.Resource
 import kekmech.ru.ui_kit_lists.SectionHeader
 import kekmech.ru.ui_kit_states.EmptyState
-import kekmech.ru.ui_kit_states.ErrorState
 import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBar
 import kekmech.ru.ui_shimmer.shimmer
 import kekmech.ru.ui_theme.layout.adaptiveContentWidth
@@ -75,7 +78,13 @@ internal fun BarsAttendanceScreen(
     onReloadAbsences: () -> Unit,
 ) {
     val layoutDirection = LocalLayoutDirection.current
+    val uriHandler = LocalUriHandler.current
+    val onOpenUrl: (String) -> Unit = { uriHandler.openUrlSafely(it) }
     val pullToRefreshState = rememberPullToRefreshState()
+    val sharedQuestionnairesError = (state.disciplines as? Resource.Error)?.error?.takeIf { error ->
+        error.mandatoryQuestionnairesError() != null &&
+            (state.absences as? Resource.Error)?.error?.mandatoryQuestionnairesError() != null
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -110,8 +119,19 @@ internal fun BarsAttendanceScreen(
                     bottom = innerPadding.calculateBottomPadding() + 24.dp,
                 ),
             ) {
-                disciplinesSection(state.disciplines, state.updatedAt, onReloadDisciplines)
-                absencesSection(state.absences, onReloadAbsences)
+                if (sharedQuestionnairesError != null) {
+                    item(key = "mandatory_questionnaires") {
+                        BarsErrorState(
+                            throwable = sharedQuestionnairesError,
+                            onReloadClick = onRefresh,
+                            onOpenUrl = onOpenUrl,
+                            modifier = Modifier.padding(vertical = 32.dp),
+                        )
+                    }
+                } else {
+                    disciplinesSection(state.disciplines, state.updatedAt, onReloadDisciplines, onOpenUrl)
+                    absencesSection(state.absences, onReloadAbsences, onOpenUrl)
+                }
             }
         }
     }
@@ -121,6 +141,7 @@ private fun LazyListScope.disciplinesSection(
     disciplines: Resource<List<DisciplineAttendance>>,
     updatedAt: Instant?,
     onReloadClick: () -> Unit,
+    onOpenUrl: (String) -> Unit,
 ) {
     item(key = "disciplines_header") {
         SectionHeader(
@@ -143,9 +164,10 @@ private fun LazyListScope.disciplinesSection(
         is Resource.Loading -> item(key = "disciplines_shimmer") { CardsShimmer() }
 
         is Resource.Error -> item(key = "disciplines_error") {
-            ErrorState(
+            BarsErrorState(
                 throwable = disciplines.error,
                 onReloadClick = onReloadClick,
+                onOpenUrl = onOpenUrl,
                 modifier = Modifier.padding(vertical = 16.dp),
             )
         }
@@ -171,6 +193,7 @@ private fun LazyListScope.disciplinesSection(
 private fun LazyListScope.absencesSection(
     absences: Resource<List<Absence>>,
     onReloadClick: () -> Unit,
+    onOpenUrl: (String) -> Unit,
 ) {
     item(key = "absences_header") {
         SectionHeader(
@@ -182,9 +205,10 @@ private fun LazyListScope.absencesSection(
         is Resource.Loading -> item(key = "absences_shimmer") { CardsShimmer() }
 
         is Resource.Error -> item(key = "absences_error") {
-            ErrorState(
+            BarsErrorState(
                 throwable = absences.error,
                 onReloadClick = onReloadClick,
+                onOpenUrl = onOpenUrl,
                 modifier = Modifier.padding(vertical = 16.dp),
             )
         }
@@ -453,6 +477,30 @@ private fun BarsAttendanceScreenEmptyAndErrorPreview() {
                 ),
                 absences = Resource.Error(SdkErrorException(SdkError.NoConnection(PreviewDiagnosticId))),
                 updatedAt = PreviewUpdatedAt,
+            ),
+            onBackClick = {},
+            onRefresh = {},
+            onReloadDisciplines = {},
+            onReloadAbsences = {},
+        )
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun BarsAttendanceScreenQuestionnairesPreview() {
+    MpeixTheme {
+        val error = SdkErrorException(
+            SdkError.MandatoryQuestionnaires(
+                diagnosticId = PreviewDiagnosticId,
+                url = "https://bars.mpei.ru/bars_web/US_Q/QuestionnaireAnswer/ListQuestionnaireAnswer",
+                message = "Для продолжения работы в БАРС необходимо заполнить обязательные анкеты.",
+            )
+        )
+        BarsAttendanceScreen(
+            state = BarsAttendanceState(
+                disciplines = Resource.Error(error),
+                absences = Resource.Error(error),
             ),
             onBackClick = {},
             onRefresh = {},
