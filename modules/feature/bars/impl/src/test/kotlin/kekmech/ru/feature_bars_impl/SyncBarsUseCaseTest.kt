@@ -42,7 +42,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
@@ -71,7 +70,7 @@ internal class SyncBarsUseCaseTest : StringSpec({
     }
 
     "Refreshed by the user lately: no requests" {
-        val sdk = FakeSdk(account("a", AccountStatus.SignedIn, "a1"), updatedAt = Now - 2.hours)
+        val sdk = FakeSdk(account("a", AccountStatus.SignedIn, "a1"), updatedAt = Now - 3.hours)
 
         sync(sdk).shouldBeTrue()
 
@@ -79,8 +78,8 @@ internal class SyncBarsUseCaseTest : StringSpec({
         sdk.attendance.refreshed.shouldBeEmpty()
     }
 
-    "Refreshed by the user a day ago: refreshed again" {
-        val sdk = FakeSdk(account("a", AccountStatus.SignedIn, "a1"), updatedAt = Now - 1.days)
+    "Refreshed 4 hours ago: refreshed again" {
+        val sdk = FakeSdk(account("a", AccountStatus.SignedIn, "a1"), updatedAt = Now - 4.hours)
 
         sync(sdk).shouldBeTrue()
 
@@ -104,7 +103,7 @@ internal class SyncBarsUseCaseTest : StringSpec({
         sync(sdk).shouldBeFalse()
     }
 
-    "The session expired during the refresh: no attendance request, and no retry today" {
+    "The session expired during the refresh: no attendance request, and no retry" {
         val sdk = FakeSdk(account("a", AccountStatus.SignedIn, "a1"))
         sdk.study.results[profile("a", "a1")] =
             RefreshResult.Failed(SdkError.SessionExpired(Diagnostic, AccountId("a")))
@@ -114,7 +113,7 @@ internal class SyncBarsUseCaseTest : StringSpec({
         sdk.attendance.refreshed.shouldBeEmpty()
     }
 
-    "Mandatory questionnaires block study refresh: no attendance request, and no retry today" {
+    "Mandatory questionnaires block study refresh: no attendance request, and no retry" {
         val sdk = FakeSdk(account("a", AccountStatus.SignedIn, "a1"))
         sdk.study.results[profile("a", "a1")] = RefreshResult.Failed(
             SdkError.MandatoryQuestionnaires(
@@ -129,7 +128,7 @@ internal class SyncBarsUseCaseTest : StringSpec({
         sdk.attendance.refreshed.shouldBeEmpty()
     }
 
-    "Mandatory questionnaires block attendance refresh: no retry today" {
+    "Mandatory questionnaires block attendance refresh: no retry" {
         val sdk = FakeSdk(account("a", AccountStatus.SignedIn, "a1"))
         sdk.attendance.result = RefreshResult.Failed(
             SdkError.MandatoryQuestionnaires(

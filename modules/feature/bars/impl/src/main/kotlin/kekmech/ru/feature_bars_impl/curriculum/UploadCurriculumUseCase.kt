@@ -17,7 +17,7 @@ import java.io.IOException
  * so it can show the disciplines to students of the group who aren't signed in, and predict them for new groups.
  *
  * Only the cache is read, BARS gets no requests: an account is read as the profile it opens with
- * ([BarsProfileIdRepository.profileIdToOpen]), which the daily refresh and the BARS tab keep loaded. Reading
+ * ([BarsProfileIdRepository.profileIdToOpen]), which the background refresh and the BARS tab keep loaded. Reading
  * a profile or a semester that was never loaded would load it from BARS, so past semesters aren't uploaded.
  *
  * A report that is the same as the last uploaded one isn't uploaded again, see [CurriculumUploadHistory].

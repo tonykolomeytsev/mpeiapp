@@ -16,38 +16,57 @@ import kotlin.random.Random
 
 internal class BarsSyncWindowTest : StringSpec({
 
-    "Daytime and evening: a moment of tomorrow's 08:00..23:00" {
-        listOf(moscow(8, 0), moscow(14, 0), moscow(23, 30)).forEach { now ->
-            runsOf(now).forEach { run ->
-                run.toLocalDate() shouldBe Today.plusDays(1)
-                run.shouldBeInWindow()
-            }
-        }
-    }
-
-    "Before 08:00, a run delayed past midnight included: a moment of today's window" {
-        listOf(moscow(0, 30), moscow(7, 59)).forEach { now ->
+    "Before 08:00, a run delayed past midnight included: a moment of today's morning window" {
+        listOf(moscow(0, 0), moscow(0, 30), moscow(7, 59)).forEach { now ->
             runsOf(now).forEach { run ->
                 run.toLocalDate() shouldBe Today
-                run.shouldBeInWindow()
+                run.shouldBeInMorningWindow()
             }
         }
     }
 
-    "Every day is a different moment" {
-        runsOf(moscow(12, 0)).distinct().size shouldNotBe 1
+    "Morning and afternoon (08:00..18:00): a moment of today's evening window" {
+        listOf(moscow(8, 0), moscow(10, 30), moscow(12, 59), moscow(13, 0), moscow(15, 0), moscow(17, 59))
+            .forEach { now ->
+                runsOf(now).forEach { run ->
+                    run.toLocalDate() shouldBe Today
+                    run.shouldBeInEveningWindow()
+                }
+            }
     }
 
-    "The whole window is used, the moment isn't stuck near one end" {
-        runsOf(moscow(12, 0)).map { it.hour }.toSet() shouldContainOnly (8..22).toSet()
+    "Evening and late night (from 18:00): a moment of tomorrow's morning window" {
+        listOf(moscow(18, 0), moscow(20, 30), moscow(22, 59), moscow(23, 30)).forEach { now ->
+            runsOf(now).forEach { run ->
+                run.toLocalDate() shouldBe Today.plusDays(1)
+                run.shouldBeInMorningWindow()
+            }
+        }
     }
 
-    "Device time zone doesn't matter, the window is in Moscow" {
-        // 07:30 in Tbilisi is 06:30 in Moscow: today's window hasn't started there yet
-        val tbilisi = ZonedDateTime.of(LocalDateTime.of(Today, LocalTime.of(7, 30)), ZoneId.of("Asia/Tbilisi"))
-        runsOf(tbilisi).forEach { run ->
+    "Every run picks a different moment" {
+        runsOf(moscow(0, 30)).distinct().size shouldNotBe 1
+        runsOf(moscow(10, 0)).distinct().size shouldNotBe 1
+    }
+
+    "Both windows are fully used, moments aren't stuck near one end" {
+        runsOf(moscow(0, 30)).map { it.hour }.toSet() shouldContainOnly (8..12).toSet()
+        runsOf(moscow(10, 0)).map { it.hour }.toSet() shouldContainOnly (18..22).toSet()
+    }
+
+    "Device time zone doesn't matter, the windows are in Moscow" {
+        // 07:30 in Tbilisi is 06:30 in Moscow: today's morning window hasn't started there yet
+        val tbilisiMorning = ZonedDateTime.of(LocalDateTime.of(Today, LocalTime.of(7, 30)), ZoneId.of("Asia/Tbilisi"))
+        runsOf(tbilisiMorning).forEach { run ->
             run.toLocalDate() shouldBe Today
-            run.shouldBeInWindow()
+            run.shouldBeInMorningWindow()
+        }
+
+        // 18:30 in Tbilisi is 17:30 in Moscow: today's evening window hasn't started there yet
+        val tbilisiEvening = ZonedDateTime.of(LocalDateTime.of(Today, LocalTime.of(18, 30)), ZoneId.of("Asia/Tbilisi"))
+        runsOf(tbilisiEvening).forEach { run ->
+            run.toLocalDate() shouldBe Today
+            run.shouldBeInEveningWindow()
         }
     }
 }) {
@@ -66,8 +85,13 @@ internal class BarsSyncWindowTest : StringSpec({
                 BarsSyncWindow.nextRun(now, Random(seed)).atZone(Moscow).toLocalDateTime()
             }
 
-        fun LocalDateTime.shouldBeInWindow() {
+        fun LocalDateTime.shouldBeInMorningWindow() {
             toLocalTime() shouldBeGreaterThanOrEqualTo LocalTime.of(8, 0)
+            toLocalTime() shouldBeLessThan LocalTime.of(13, 0)
+        }
+
+        fun LocalDateTime.shouldBeInEveningWindow() {
+            toLocalTime() shouldBeGreaterThanOrEqualTo LocalTime.of(18, 0)
             toLocalTime() shouldBeLessThan LocalTime.of(23, 0)
         }
     }

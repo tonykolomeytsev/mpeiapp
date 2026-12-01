@@ -16,7 +16,7 @@ import java.util.UUID
 
 /**
  * The nightly upload is a periodic work whose every run is moved to a random moment of [CurriculumUploadWindow],
- * like the daily BARS refresh. If moving a run fails, WorkManager runs the work 24 hours after the previous one.
+ * like the BARS refresh. If moving a run fails, WorkManager runs the work 24 hours after the previous one.
  */
 internal class CurriculumUploadScheduler(
     private val context: Context,

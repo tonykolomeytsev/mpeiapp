@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * Keeps the daily BARS refresh and the nightly curriculum upload scheduled while some account is signed in,
+ * Keeps the twice-daily BARS refresh and the nightly curriculum upload scheduled while some account is signed in,
  * and cancels them when none is: users who never sign in get no background work at all.
  *
  * @param sdk lazy: the SDK is created off the main thread, not in `Application.onCreate`
