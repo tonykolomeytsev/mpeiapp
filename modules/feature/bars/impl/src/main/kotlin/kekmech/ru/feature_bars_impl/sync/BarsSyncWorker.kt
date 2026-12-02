@@ -9,7 +9,7 @@ import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
 /**
- * Daily background refresh of BARS, see [SyncBarsUseCase] and [BarsSyncScheduler].
+ * Twice-daily background refresh of BARS, see [SyncBarsUseCase] and [BarsSyncScheduler].
  */
 internal class BarsSyncWorker(
     context: Context,
@@ -22,9 +22,9 @@ internal class BarsSyncWorker(
     override suspend fun doWork(): Result {
         val synced = syncBars()
         if (!synced && runAttemptCount + 1 < MaxAttempts) return Result.retry()
-        // Only now: a moved run would also delay the retry until tomorrow
+        // Only now: a moved run would also delay the retry until the next window
         moveNextRun()
-        // give up until tomorrow, the user still refreshes what they open
+        // give up until the next window, the user still refreshes what they open
         return if (synced) Result.success() else Result.failure()
     }
 
@@ -35,7 +35,7 @@ internal class BarsSyncWorker(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            // the next run comes in 24 hours instead, still daily
+            // the next run comes in 12 hours instead, still twice a day
             FirebaseCrashlytics.getInstance().recordException(e)
         }
     }

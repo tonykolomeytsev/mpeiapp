@@ -49,7 +49,7 @@ internal class SyncBarsUseCase(
         return attendance !is RefreshResult.Failed || !attendance.error.mayPass()
     }
 
-    /** The session is over or the site changed: another try today won't help */
+    /** The session is over, the site changed, or mandatory questionnaires block access: retrying now won't help */
     private fun SdkError.mayPass(): Boolean =
         when (this) {
             is SdkError.NoConnection,
@@ -61,6 +61,6 @@ internal class SyncBarsUseCase(
 
     private companion object {
 
-        val FreshFor = 12.hours
+        val FreshFor = 4.hours
     }
 }

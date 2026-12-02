@@ -21,9 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import kekmech.ru.feature_bars_impl.presentation.compose.BarsErrorState
 import kekmech.ru.feature_bars_impl.presentation.compose.UpdatedAtCaption
+import kekmech.ru.feature_bars_impl.presentation.openUrlSafely
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.AttendanceBlock
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.DisciplineItem
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.DisciplinesShimmer
@@ -53,6 +56,7 @@ internal fun BarsComposeScreen(
 ) {
     val layoutDirection = LocalLayoutDirection.current
     val bottomNavBarPadding = LocalBottomNavBarPadding.current
+    val uriHandler = LocalUriHandler.current
     val pullToRefreshState = rememberPullToRefreshState()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -101,6 +105,7 @@ internal fun BarsComposeScreen(
                             reasons = state.showingFromCacheReasons,
                             // Opens the accounts list, like the profile click
                             onLoginClick = { onAccept(Ui.Click.Login) },
+                            onOpenQuestionnairesClick = { uriHandler.openUrlSafely(it) },
                             modifier = Modifier.padding(vertical = 8.dp),
                         )
                     }
@@ -179,7 +184,14 @@ internal fun BarsComposeScreen(
                         }
                     }
 
-                    else -> Unit
+                    state.disciplines is Resource.Error -> item {
+                        BarsErrorState(
+                            throwable = state.disciplines.error,
+                            onReloadClick = { onAccept(Ui.Action.PullToRefresh) },
+                            onOpenUrl = { uriHandler.openUrlSafely(it) },
+                            modifier = Modifier.padding(vertical = 32.dp),
+                        )
+                    }
                 }
             }
         }
