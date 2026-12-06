@@ -211,6 +211,8 @@
     <string name="bars_mandatory_questionnaires_description">Для продолжения работы в БАРС необходимо заполнить обязательные анкеты на сайте</string>
     <string name="bars_mandatory_questionnaires_open">Открыть БАРС</string>
     <string name="bars_updated_at">Обновлено %s</string>
+    <string name="bars_semester_autumn">Осень %d</string>
+    <string name="bars_semester_spring">Весна %d</string>
     <string name="bars_disciplines_header">Дисциплины</string>
     <string name="bars_disciplines_empty_title">Здесь пока ничего нет</string>
     <string name="bars_disciplines_empty_subtitle">В этом семестре пока не указан список дисциплин</string>
@@ -218,6 +220,7 @@
     <string name="bars_attendance_title">Посещаемость</string>
     <string name="bars_attendance_unexcused">Пропущено %s без уважительной причины</string>
     <string name="bars_attendance_no_unexcused">Нет пропусков без уважительной причины</string>
+    <string name="bars_attendance_error_title">Не удалось загрузить посещаемость</string>
     <string name="bars_attendance_disciplines_header">По дисциплинам</string>
     <string name="bars_attendance_disciplines_subtitle">Доля пропусков без уважительной причины</string>
     <string name="bars_attendance_discipline_unexcused_of_total">%1$d из %2$d</string>

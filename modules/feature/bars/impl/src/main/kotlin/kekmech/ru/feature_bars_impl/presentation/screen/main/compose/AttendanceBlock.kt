@@ -79,35 +79,28 @@ internal fun AttendanceBlock(
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
+            if (model.unexcusedAbsence > 0 && model.total > 0) {
+                val locale = LocalConfiguration.current.locales[0]
+                val percent = remember(model, locale) { formatPercent(model.unexcusedAbsence, model.total, locale) }
+                val text = stringResource(Strings.bars_attendance_unexcused, percent)
+                val highlightColor = MpeixTheme.palette.onSurface
                 Text(
-                    text = stringResource(Strings.bars_attendance_title),
-                    style = MpeixTheme.typography.bodyLarge,
-                    color = MpeixTheme.palette.onSurface,
+                    text = remember(text, percent, highlightColor) {
+                        text.highlight(percent, SpanStyle(color = highlightColor, fontWeight = FontWeight.Medium))
+                    },
+                    style = MpeixTheme.typography.bodyMedium,
+                    color = MpeixTheme.palette.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
                 )
-                if (model.unexcusedAbsence > 0 && model.total > 0) {
-                    val locale = LocalConfiguration.current.locales[0]
-                    val percent = remember(model, locale) { formatPercent(model.unexcusedAbsence, model.total, locale) }
-                    val text = stringResource(Strings.bars_attendance_unexcused, percent)
-                    val highlightColor = MpeixTheme.palette.onSurface
-                    Text(
-                        text = remember(text, percent, highlightColor) {
-                            text.highlight(percent, SpanStyle(color = highlightColor, fontWeight = FontWeight.Medium))
-                        },
-                        style = MpeixTheme.typography.bodyMedium,
-                        color = MpeixTheme.palette.onSurfaceVariant,
-                    )
-                } else {
-                    Text(
-                        text = stringResource(Strings.bars_attendance_no_unexcused),
-                        style = MpeixTheme.typography.bodySmall,
-                        color = MpeixTheme.palette.onSurfaceVariant,
-                    )
-                }
+            } else {
+                Text(
+                    text = stringResource(Strings.bars_attendance_no_unexcused),
+                    style = MpeixTheme.typography.bodyMedium,
+                    color = MpeixTheme.palette.onSurfaceVariant,
+                    modifier = Modifier.weight(1f),
+                )
             }
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
