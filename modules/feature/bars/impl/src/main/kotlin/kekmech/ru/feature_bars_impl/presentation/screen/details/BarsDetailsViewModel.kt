@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.tonykolomeytsev.mpeix.sdk.Discipline
 import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdk
+import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
 import kekmech.ru.feature_bars_impl.data.repository.BarsProfileIdRepository
 import kekmech.ru.feature_bars_impl.navigation.BarsDetailsScreenKey
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,10 +23,12 @@ internal class BarsDetailsViewModel(
     barsProfileIdRepository: BarsProfileIdRepository,
 ) : ViewModel() {
 
+    private val semesterId = SemesterId(key.semesterId)
+
     /** Null until the first emission of the SDK. */
     val discipline: StateFlow<Discipline?> = barsProfileIdRepository.currentProfileId
         .filterNotNull()
-        .flatMapLatest { sdk.bars.study.academicPerformance(it) }
-        .map { resource -> resource.value?.current?.disciplines?.firstOrNull { it.id.value == key.disciplineId } }
+        .flatMapLatest { sdk.bars.study.semester(it, semesterId) }
+        .map { resource -> resource.value?.disciplines?.firstOrNull { it.id.value == key.disciplineId } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }

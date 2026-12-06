@@ -90,15 +90,15 @@ internal fun AttendanceBlock(
                     text = remember(text, percent, highlightColor) {
                         text.highlight(percent, SpanStyle(color = highlightColor, fontWeight = FontWeight.Medium))
                     },
-                    style = MpeixTheme.typography.bodyMedium,
-                    color = MpeixTheme.palette.onSurfaceVariant,
+                    style = MpeixTheme.typography.bodyLarge,
+                    color = MpeixTheme.palette.onSurface,
                     modifier = Modifier.weight(1f),
                 )
             } else {
                 Text(
                     text = stringResource(Strings.bars_attendance_no_unexcused),
-                    style = MpeixTheme.typography.bodyMedium,
-                    color = MpeixTheme.palette.onSurfaceVariant,
+                    style = MpeixTheme.typography.bodyLarge,
+                    color = MpeixTheme.palette.onSurface,
                     modifier = Modifier.weight(1f),
                 )
             }
