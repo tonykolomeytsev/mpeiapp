@@ -34,6 +34,7 @@ import io.github.tonykolomeytsev.mpeix.sdk.Semester
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterInfo
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterSeason
+import io.github.tonykolomeytsev.mpeix.sdk.Semesters
 import io.github.tonykolomeytsev.mpeix.sdk.SiteDate
 import io.github.tonykolomeytsev.mpeix.sdk.Subaccount
 import io.github.tonykolomeytsev.mpeix.sdk.SubaccountId
@@ -316,14 +317,16 @@ private class FakeProfiles(private val group: String?) : BarsProfileService {
 private class FakeStudy(private val grades: () -> Resource<AcademicPerformance>) : BarsStudyService {
     val read = mutableListOf<ProfileId>()
 
+    override fun semesters(id: ProfileId): Flow<Resource<Semesters>> = error("not used")
+
     override fun academicPerformance(id: ProfileId): Flow<Resource<AcademicPerformance>> {
         read += id
         return flowOf(grades())
     }
 
-    override suspend fun refresh(id: ProfileId): RefreshResult = error("BARS must not be requested")
-    override fun semester(id: ProfileId, semesterId: SemesterId): Flow<Resource<Semester>> = error("not cached")
-    override suspend fun refresh(id: ProfileId, semesterId: SemesterId): RefreshResult = error("BARS must not be requested")
+    override fun semester(id: ProfileId, semesterId: SemesterId?): Flow<Resource<Semester>> = error("not cached")
+    override suspend fun refresh(id: ProfileId, semesterId: SemesterId?): RefreshResult =
+        error("BARS must not be requested")
 }
 
 private class FakeStudyService : StudyService {

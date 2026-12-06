@@ -29,6 +29,7 @@ import io.github.tonykolomeytsev.mpeix.sdk.SdkError
 import io.github.tonykolomeytsev.mpeix.sdk.Semester
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterInfo
+import io.github.tonykolomeytsev.mpeix.sdk.Semesters
 import io.github.tonykolomeytsev.mpeix.sdk.Subaccount
 import io.github.tonykolomeytsev.mpeix.sdk.SubaccountId
 import io.kotest.core.spec.style.StringSpec
@@ -213,33 +214,35 @@ private class FakeStudy(private val updatedAt: Instant?) : BarsStudyService {
     var semesterAfterRefresh = SemesterId("27")
     private val grades = mutableMapOf<ProfileId, MutableStateFlow<Resource<AcademicPerformance>>>()
 
+    override fun semesters(id: ProfileId): Flow<Resource<Semesters>> = error("not used")
+
     override fun academicPerformance(id: ProfileId): Flow<Resource<AcademicPerformance>> = gradesOf(id)
 
-    override suspend fun refresh(id: ProfileId): RefreshResult {
+    override fun semester(id: ProfileId, semesterId: SemesterId?): Flow<Resource<Semester>> = error("not used")
+
+    override suspend fun refresh(id: ProfileId, semesterId: SemesterId?): RefreshResult {
+        if (semesterId != null) error("not used")
         refreshed += id
         val result = results[id] ?: RefreshResult.Updated
         if (result == RefreshResult.Updated) gradesOf(id).value = grades(semesterAfterRefresh, Instant.DISTANT_FUTURE)
         return result
     }
 
-    override fun semester(id: ProfileId, semesterId: SemesterId): Flow<Resource<Semester>> = error("not used")
-    override suspend fun refresh(id: ProfileId, semesterId: SemesterId): RefreshResult = error("not used")
-
     private fun gradesOf(id: ProfileId) = grades.getOrPut(id) { MutableStateFlow(grades(SemesterId("27"), updatedAt)) }
 }
 
 private class FakeAttendance : BarsAttendanceService {
-    val refreshed = mutableListOf<Pair<ProfileId, SemesterId>>()
+    val refreshed = mutableListOf<Pair<ProfileId, SemesterId?>>()
     var result: RefreshResult = RefreshResult.Updated
 
-    override suspend fun refreshSummary(id: ProfileId, semesterId: SemesterId): RefreshResult {
+    override suspend fun refreshSummary(id: ProfileId, semesterId: SemesterId?): RefreshResult {
         refreshed += id to semesterId
         return result
     }
 
-    override fun summary(id: ProfileId, semesterId: SemesterId): Flow<Resource<AttendanceSummary>> = error("not used")
-    override fun absences(id: ProfileId, semesterId: SemesterId): Flow<Resource<List<Absence>>> = error("not used")
-    override suspend fun refreshAbsences(id: ProfileId, semesterId: SemesterId): RefreshResult = error("not used")
+    override fun summary(id: ProfileId, semesterId: SemesterId?): Flow<Resource<AttendanceSummary>> = error("not used")
+    override fun absences(id: ProfileId, semesterId: SemesterId?): Flow<Resource<List<Absence>>> = error("not used")
+    override suspend fun refreshAbsences(id: ProfileId, semesterId: SemesterId?): RefreshResult = error("not used")
 }
 
 /** Only the saved current profile is read */
