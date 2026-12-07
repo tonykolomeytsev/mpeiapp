@@ -7,8 +7,11 @@ import io.github.tonykolomeytsev.mpeix.sdk.Semesters
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
 import kekmech.ru.feature_bars_impl.presentation.screen.main.SemesterLabel
 import kekmech.ru.feature_bars_impl.presentation.screen.main.SemesterOption
+import kekmech.ru.feature_bars_impl.presentation.screen.main.admissionYearOf
 import kekmech.ru.feature_bars_impl.presentation.screen.main.toAvailableOptions
 
 internal class SemesterOptionsTest : StringSpec({
@@ -138,6 +141,61 @@ internal class SemesterOptionsTest : StringSpec({
             SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
         )
         empty.toAvailableOptions().shouldBeEmpty()
+    }
+
+    "Parses admission year from standard MPEI group names" {
+        admissionYearOf("С-12-16") shouldBe 2016
+        admissionYearOf("С-12м-25") shouldBe 2025
+        admissionYearOf("С-12а-19") shouldBe 2019
+        admissionYearOf("ИЭ-07м-25") shouldBe 2025
+        admissionYearOf("А-01-26") shouldBe 2026
+        admissionYearOf(" С-08-21 ") shouldBe 2021
+        admissionYearOf("С-12-2025") shouldBe 2025
+        admissionYearOf(null).shouldBeNull()
+        admissionYearOf("").shouldBeNull()
+        admissionYearOf("С-12").shouldBeNull()
+        admissionYearOf("12-25").shouldBeNull()
+    }
+
+    "Filters out semesters starting before the student's admission year" {
+        val semesters = Semesters(
+            items = listOf(
+                info("27", "2025/2026, Весенний семестр", "2025/2026", SemesterSeason.Spring),
+                info("28", "2026/2027, Осенний семестр (предстоящий)", "2026/2027", SemesterSeason.Autumn),
+                info("26", "2025/2026, Осенний семестр", "2025/2026", SemesterSeason.Autumn),
+                info("25", "2024/2025, Весенний семестр", "2024/2025", SemesterSeason.Spring),
+                info("24", "2024/2025, Осенний семестр", "2024/2025", SemesterSeason.Autumn),
+            ),
+            defaultId = SemesterId("27"),
+        )
+
+        // First-year student admitted in 2025 (Spring 2025/2026): only Autumn 2025/2026 is previous
+        semesters.toAvailableOptions(admissionYear = admissionYearOf("С-12м-25")) shouldContainExactly listOf(
+            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
+        )
+
+        // Second-year student admitted in 2024: default + 2 previous semesters
+        semesters.toAvailableOptions(admissionYear = admissionYearOf("С-12-24")) shouldContainExactly listOf(
+            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
+            SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2024, 2025)),
+        )
+    }
+
+    "First-semester freshman gets only the default semester with no previous semesters" {
+        val semesters = Semesters(
+            items = listOf(
+                info("28", "2026/2027, Осенний семестр", "2026/2027", SemesterSeason.Autumn),
+                info("27", "2025/2026, Весенний семестр", "2025/2026", SemesterSeason.Spring),
+                info("26", "2025/2026, Осенний семестр", "2025/2026", SemesterSeason.Autumn),
+            ),
+            defaultId = SemesterId("28"),
+        )
+
+        semesters.toAvailableOptions(admissionYear = admissionYearOf("А-01-26")) shouldContainExactly listOf(
+            SemesterOption(SemesterId("28"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2026, 2027)),
+        )
     }
 })
 

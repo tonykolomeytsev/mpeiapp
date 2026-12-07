@@ -8,8 +8,11 @@ import io.github.tonykolomeytsev.mpeix.sdk.Semesters
 
 private const val MAX_AVAILABLE_SEMESTERS = 3
 private const val UPCOMING_MARKER = "предстоящ"
+private const val SHORT_YEAR_BASE = 2000
+private const val SHORT_YEAR_MAX = 99
 private val AcademicYearRangeRegex = Regex("""(\d{4})\s*/\s*(\d{4})""")
 private val SingleYearRegex = Regex("""\b(\d{4})\b""")
+private val GroupAdmissionYearRegex = Regex("""^[\p{L}]+-\d+[\p{L}]*-(\d{2}|\d{4})$""")
 
 /** Display label of a semester option, kept locale-independent in Elm state. */
 @Immutable
@@ -38,22 +41,39 @@ private data class SemesterSortKey(
 }
 
 /**
- * Picks the default semester and up to 2 previous semesters, ordered newest-first (default at index 0).
- * Upcoming semesters newer than [Semesters.defaultId] are excluded.
+ * Extracts the university admission year from an MPEI group name (e.g. `"С-12м-25"` -> `2025`,
+ * `"С-08-21"` -> `2021`). Returns `null` when [group] is null or does not match the standard format.
  */
-internal fun Semesters.toAvailableOptions(): List<SemesterOption> {
+internal fun admissionYearOf(group: String?): Int? {
+    val raw = group?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    val match = GroupAdmissionYearRegex.matchEntire(raw) ?: return null
+    val number = match.groupValues[1].toIntOrNull() ?: return null
+    return if (number <= SHORT_YEAR_MAX) SHORT_YEAR_BASE + number else number
+}
+
+/**
+ * Picks the default semester and up to 2 previous semesters, ordered newest-first (default at index 0).
+ * Upcoming semesters newer than [Semesters.defaultId] and semesters starting before [admissionYear]
+ * are excluded (while the default semester itself is always kept).
+ */
+internal fun Semesters.toAvailableOptions(admissionYear: Int? = null): List<SemesterOption> {
     val unique = items.distinctBy { it.id }
     if (unique.isEmpty()) return emptyList()
 
     val defaultItem = unique.firstOrNull { it.id == defaultId }
-        ?: return unique.filterNot { it.isUpcomingTitle() }
+        ?: return unique
+            .filterNot { it.isUpcomingTitle() || it.isBeforeAdmission(admissionYear) }
             .ifEmpty { unique }
             .take(MAX_AVAILABLE_SEMESTERS)
             .map { it.toOption() }
 
     val defaultKey = defaultItem.sortKey()
     val previous = unique
-        .filter { item -> item.id != defaultId && !item.isUpcomingRelativeTo(defaultKey) }
+        .filter { item ->
+            item.id != defaultId &&
+                !item.isUpcomingRelativeTo(defaultKey) &&
+                !item.isBeforeAdmission(admissionYear)
+        }
         .withIndex()
         .sortedWith(
             compareByDescending<IndexedValue<SemesterInfo>> { it.value.sortKey() }
@@ -109,6 +129,12 @@ private fun SemesterInfo.isUpcomingRelativeTo(defaultKey: SemesterSortKey?): Boo
     if (isUpcomingTitle()) return true
     val itemKey = sortKey()
     return itemKey != null && defaultKey != null && itemKey > defaultKey
+}
+
+private fun SemesterInfo.isBeforeAdmission(admissionYear: Int?): Boolean {
+    if (admissionYear == null) return false
+    val startYear = sortKey()?.academicStartYear ?: return false
+    return startYear < admissionYear
 }
 
 private fun SemesterInfo.isUpcomingTitle(): Boolean =

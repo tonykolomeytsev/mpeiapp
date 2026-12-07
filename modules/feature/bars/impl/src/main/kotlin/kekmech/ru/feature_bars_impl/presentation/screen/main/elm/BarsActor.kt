@@ -30,6 +30,7 @@ import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Inter
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Internal.ObserveSemestersFailure
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Internal.ObserveSemestersSuccess
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Internal.SubscribeAuthStatusSuccess
+import kekmech.ru.feature_bars_impl.presentation.screen.main.admissionYearOf
 import kekmech.ru.feature_bars_impl.presentation.screen.main.toAvailableOptions
 import kekmech.ru.lib_elm.actorFlow
 import kekmech.ru.lib_navigation.AddScreenForward
@@ -89,18 +90,24 @@ internal class BarsActor(
                 )
                 .switch(ObserveProfileKey)
 
-            is Command.ObserveSemesters -> withProfile(command.profileId) { sdk.bars.study.semesters(it) }
-                .mapNotNull { resource ->
+            is Command.ObserveSemesters -> withProfile(command.profileId) { id ->
+                combine(
+                    sdk.bars.study.semesters(id),
+                    sdk.bars.profile.profile(id),
+                ) { semesters, profile -> semesters to profile.value?.group }
+            }
+                .mapNotNull { (resource, group) ->
                     val semesters = resource.value
                     when {
                         semesters != null -> ObserveSemestersSuccess(
                             profileId = command.profileId,
-                            semesters = semesters.toAvailableOptions(),
+                            semesters = semesters.toAvailableOptions(admissionYear = admissionYearOf(group)),
                             defaultSemesterId = semesters.defaultId,
                         )
                         else -> resource.firstLoadFailure()?.let { ObserveSemestersFailure(command.profileId, it) }
                     }
                 }
+                .distinctUntilChanged()
                 .mapEvents(
                     eventMapper = { it },
                     errorMapper = { ObserveSemestersFailure(command.profileId, it.recorded("observeSemesters")) },
