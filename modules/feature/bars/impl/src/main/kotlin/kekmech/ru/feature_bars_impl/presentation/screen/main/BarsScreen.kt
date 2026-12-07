@@ -1,9 +1,5 @@
 package kekmech.ru.feature_bars_impl.presentation.screen.main
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -11,6 +7,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -24,20 +21,27 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import io.github.tonykolomeytsev.mpeix.sdk.Discipline
 import kekmech.ru.feature_bars_impl.presentation.compose.BarsErrorState
 import kekmech.ru.feature_bars_impl.presentation.compose.UpdatedAtCaption
 import kekmech.ru.feature_bars_impl.presentation.openUrlSafely
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.AttendanceBlock
+import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.AttendanceBlockShimmer
+import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.AttendanceErrorBanner
+import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.BarsContentShimmer
+import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.DisciplineCardsShimmer
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.DisciplineItem
-import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.DisciplinesShimmer
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.LoginPrompt
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.ProfileTopBar
+import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.SemesterSelector
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.ShowingFromCacheBanner
+import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.UpdatedAtShimmer
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.toBrief
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEffect
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Ui
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsState
+import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.SemesterAttendance
 import kekmech.ru.lib_elm.Resource
 import kekmech.ru.ui_kit_lists.SectionHeader
 import kekmech.ru.ui_kit_states.EmptyState
@@ -57,6 +61,7 @@ internal fun BarsComposeScreen(
     val layoutDirection = LocalLayoutDirection.current
     val bottomNavBarPadding = LocalBottomNavBarPadding.current
     val uriHandler = LocalUriHandler.current
+    val onOpenUrl: (String) -> Unit = { uriHandler.openUrlSafely(it) }
     val pullToRefreshState = rememberPullToRefreshState()
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -90,7 +95,7 @@ internal fun BarsComposeScreen(
                     bottom = innerPadding.calculateBottomPadding() + bottomNavBarPadding.coerceAtLeast(8.dp),
                 ),
             ) {
-                item {
+                item(key = "profile_top_bar") {
                     ProfileTopBar(
                         name = state.profile.value?.name,
                         group = state.profile.value?.group,
@@ -100,100 +105,173 @@ internal fun BarsComposeScreen(
                     )
                 }
                 if (state.showingFromCacheReasons.isNotEmpty() && !state.isLoginRequired) {
-                    item {
+                    item(key = "cache_banner") {
                         ShowingFromCacheBanner(
                             reasons = state.showingFromCacheReasons,
                             // Opens the accounts list, like the profile click
                             onLoginClick = { onAccept(Ui.Click.Login) },
-                            onOpenQuestionnairesClick = { uriHandler.openUrlSafely(it) },
+                            onOpenQuestionnairesClick = onOpenUrl,
                             modifier = Modifier.padding(vertical = 8.dp),
                         )
                     }
                 }
-                if (state.isLoginRequired) {
-                    item {
-                        LoginPrompt(
-                            onLoginClick = { onAccept(Ui.Click.Login) }
-                        )
-                    }
-                }
-                // Shown only with data: while loading or after a failed first load there is nothing to tell.
-                // The item stays in the list empty, so the block can expand into place when the data comes.
-                // It hides at once: the brief of an old semester must not linger next to the grades of a new one
-                if (!state.isLoginRequired) {
-                    item {
-                        val attendance = state.attendance.value
-                        AnimatedVisibility(
-                            visible = attendance != null,
-                            enter = fadeIn() + expandVertically(expandFrom = Alignment.Top),
-                            exit = ExitTransition.None,
-                        ) {
-                            if (attendance != null) {
-                                AttendanceBlock(
-                                    model = remember(attendance.total) { attendance.total.toBrief() },
-                                    onClick = { onAccept(Ui.Click.Attendance) },
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                                )
-                            }
-                        }
-                    }
-                }
                 when {
                     // The login prompt is the whole content, there is nothing to load
-                    state.isLoginRequired -> Unit
-
-                    state.disciplines is Resource.Loading -> item {
-                        DisciplinesShimmer()
+                    state.isLoginRequired -> item(key = "login_prompt") {
+                        LoginPrompt(onLoginClick = { onAccept(Ui.Click.Login) })
                     }
 
-                    state.disciplines is Resource.Data -> {
-                        val updatedAt = state.updatedAt
-                        item {
-                            SectionHeader(
-                                title = stringResource(Strings.bars_disciplines_header),
-                                subtitle = state.semesterName,
-                                modifier = Modifier.padding(bottom = if (updatedAt != null) 4.dp else 8.dp)
+                    state.semesters is Resource.Loading && state.disciplines is Resource.Loading ->
+                        item(key = "content_shimmer") {
+                            BarsContentShimmer()
+                        }
+
+                    state.semesters is Resource.Error && state.disciplines is Resource.Error ->
+                        item(key = "initial_error") {
+                            BarsErrorState(
+                                throwable = state.disciplines.error,
+                                onReloadClick = { onAccept(Ui.Click.ReloadDisciplines) },
+                                onOpenUrl = onOpenUrl,
+                                modifier = Modifier.padding(vertical = 32.dp),
                             )
                         }
-                        // Always, not only with the banner: without internet the student wants to know
-                        // how old the data is. Spaced like the time prediction under the header on the dashboard
-                        if (updatedAt != null) {
-                            item {
-                                UpdatedAtCaption(
-                                    updatedAt = updatedAt,
-                                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                                )
-                            }
-                        }
-                        if (state.disciplines.value.isEmpty()) {
-                            item {
-                                EmptyState(
-                                    title = stringResource(Strings.bars_disciplines_empty_title),
-                                    subtitle = stringResource(Strings.bars_disciplines_empty_subtitle),
-                                )
-                            }
-                        }
-                        items(state.disciplines.value) {
-                            DisciplineItem(
-                                discipline = it,
-                                onClick = { onAccept(Ui.Click.Discipline(it)) },
-                                modifier = Modifier
-                                    .padding(horizontal = 16.dp)
-                                    .padding(bottom = 8.dp)
-                            )
-                        }
-                    }
 
-                    state.disciplines is Resource.Error -> item {
-                        BarsErrorState(
-                            throwable = state.disciplines.error,
-                            onReloadClick = { onAccept(Ui.Action.PullToRefresh) },
-                            onOpenUrl = { uriHandler.openUrlSafely(it) },
-                            modifier = Modifier.padding(vertical = 32.dp),
-                        )
-                    }
+                    else -> loggedInContent(
+                        state = state,
+                        onAccept = onAccept,
+                        onOpenUrl = onOpenUrl,
+                    )
                 }
             }
+        }
+    }
+}
+
+private fun LazyListScope.loggedInContent(
+    state: BarsState,
+    onAccept: (BarsEvent) -> Unit,
+    onOpenUrl: (String) -> Unit,
+) {
+    val updatedAt = state.updatedAt
+    val updatedAtModifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)
+    if (updatedAt != null) {
+        item(key = "updated_at") {
+            UpdatedAtCaption(
+                updatedAt = updatedAt,
+                modifier = updatedAtModifier,
+            )
+        }
+    } else if (state.disciplines is Resource.Loading || state.attendance is Resource.Loading) {
+        // Reserve the caption height while switching to an uncached semester so the selector doesn't jump
+        item(key = "updated_at_shimmer") {
+            UpdatedAtShimmer(modifier = updatedAtModifier)
+        }
+    }
+    val semesters = state.semesters.value.orEmpty()
+    if (semesters.isNotEmpty()) {
+        item(key = "semester_selector") {
+            SemesterSelector(
+                semesters = semesters,
+                selectedId = state.activeSemesterId,
+                onSelect = { onAccept(Ui.Click.Semester(it)) },
+                modifier = Modifier.padding(bottom = 8.dp),
+            )
+        }
+    }
+    attendanceSection(
+        attendance = state.attendance,
+        onAttendanceClick = { onAccept(Ui.Click.Attendance) },
+        onLoginClick = { onAccept(Ui.Click.Login) },
+        onOpenUrl = onOpenUrl,
+    )
+    disciplinesSection(
+        disciplines = state.disciplines,
+        onDisciplineClick = { onAccept(Ui.Click.Discipline(it)) },
+        onReloadClick = { onAccept(Ui.Click.ReloadDisciplines) },
+        onOpenUrl = onOpenUrl,
+    )
+}
+
+private fun LazyListScope.attendanceSection(
+    attendance: Resource<SemesterAttendance>,
+    onAttendanceClick: () -> Unit,
+    onLoginClick: () -> Unit,
+    onOpenUrl: (String) -> Unit,
+) {
+    item(key = "attendance_header") {
+        SectionHeader(
+            title = stringResource(Strings.bars_attendance_title),
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
+    }
+    when (attendance) {
+        is Resource.Loading -> item(key = "attendance_shimmer") {
+            AttendanceBlockShimmer(modifier = Modifier.padding(horizontal = 16.dp))
+        }
+
+        is Resource.Data -> item(key = "attendance_block") {
+            AttendanceBlock(
+                model = remember(attendance.value.total) { attendance.value.total.toBrief() },
+                onClick = onAttendanceClick,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+
+        is Resource.Error -> item(key = "attendance_error") {
+            AttendanceErrorBanner(
+                throwable = attendance.error,
+                onLoginClick = onLoginClick,
+                onOpenQuestionnairesClick = onOpenUrl,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+        }
+    }
+}
+
+private fun LazyListScope.disciplinesSection(
+    disciplines: Resource<List<Discipline>>,
+    onDisciplineClick: (Discipline) -> Unit,
+    onReloadClick: () -> Unit,
+    onOpenUrl: (String) -> Unit,
+) {
+    item(key = "disciplines_header") {
+        SectionHeader(
+            title = stringResource(Strings.bars_disciplines_header),
+            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+        )
+    }
+    when (disciplines) {
+        is Resource.Loading -> item(key = "disciplines_shimmer") {
+            DisciplineCardsShimmer(modifier = Modifier.padding(horizontal = 16.dp))
+        }
+
+        is Resource.Data -> {
+            if (disciplines.value.isEmpty()) {
+                item(key = "disciplines_empty") {
+                    EmptyState(
+                        title = stringResource(Strings.bars_disciplines_empty_title),
+                        subtitle = stringResource(Strings.bars_disciplines_empty_subtitle),
+                    )
+                }
+            }
+            items(disciplines.value) { discipline ->
+                DisciplineItem(
+                    discipline = discipline,
+                    onClick = onDisciplineClick,
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 8.dp),
+                )
+            }
+        }
+
+        is Resource.Error -> item(key = "disciplines_error") {
+            BarsErrorState(
+                throwable = disciplines.error,
+                onReloadClick = onReloadClick,
+                onOpenUrl = onOpenUrl,
+                modifier = Modifier.padding(vertical = 32.dp),
+            )
         }
     }
 }

@@ -5,7 +5,11 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.tonykolomeytsev.mpeix.sdk.Attendance
+import io.github.tonykolomeytsev.mpeix.sdk.DiagnosticId
+import io.github.tonykolomeytsev.mpeix.sdk.SdkError
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
+import io.github.tonykolomeytsev.mpeix.sdk.SemesterSeason
+import kekmech.ru.feature_bars_impl.data.sdk.SdkErrorException
 import kekmech.ru.feature_bars_impl.presentation.compose.PreviewDisciplines
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.ShowingFromCacheReason
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsProfile
@@ -23,10 +27,54 @@ import kotlin.time.Instant
 private fun BarsScreenDataPreview() = BarsScreenPreview(
     BarsState(
         profile = PreviewProfile,
+        semesters = PreviewSemesters,
+        defaultSemesterId = PreviewDefaultSemesterId,
         disciplines = Resource.Data(PreviewDisciplines),
-        semesterName = PreviewSemester,
+        loadedSemesterId = PreviewDefaultSemesterId,
         disciplinesUpdatedAt = PreviewUpdatedAt,
         attendance = PreviewAttendance,
+    )
+)
+
+@PreviewLightDark
+@Composable
+private fun BarsScreenPreviousSemesterPreview() = BarsScreenPreview(
+    BarsState(
+        profile = PreviewProfile,
+        semesters = PreviewSemesters,
+        defaultSemesterId = PreviewDefaultSemesterId,
+        selectedSemesterId = SemesterId("26"),
+        disciplines = Resource.Data(PreviewDisciplines.take(3)),
+        loadedSemesterId = SemesterId("26"),
+        disciplinesUpdatedAt = PreviewUpdatedAt,
+        attendance = PreviewAttendance,
+    )
+)
+
+@PreviewLightDark
+@Composable
+private fun BarsScreenSwitchingSemesterPreview() = BarsScreenPreview(
+    BarsState(
+        profile = PreviewProfile,
+        semesters = PreviewSemesters,
+        defaultSemesterId = PreviewDefaultSemesterId,
+        selectedSemesterId = SemesterId("26"),
+        disciplines = Resource.Loading,
+        attendance = Resource.Loading,
+    )
+)
+
+@PreviewLightDark
+@Composable
+private fun BarsScreenAttendanceErrorPreview() = BarsScreenPreview(
+    BarsState(
+        profile = PreviewProfile,
+        semesters = PreviewSemesters,
+        defaultSemesterId = PreviewDefaultSemesterId,
+        disciplines = Resource.Data(PreviewDisciplines),
+        loadedSemesterId = PreviewDefaultSemesterId,
+        disciplinesUpdatedAt = PreviewUpdatedAt,
+        attendance = Resource.Error(SdkErrorException(SdkError.NoConnection(DiagnosticId("preview")))),
     )
 )
 
@@ -35,21 +83,17 @@ private fun BarsScreenDataPreview() = BarsScreenPreview(
 private fun BarsScreenSessionExpiredPreview() = BarsScreenPreview(
     BarsState(
         profile = PreviewProfile,
-        showingFromCacheReasons = setOf(ShowingFromCacheReason.SessionExpired, ShowingFromCacheReason.NetworkError),
+        showingFromCacheReasons = setOf(
+            ShowingFromCacheReason.SessionExpired,
+            ShowingFromCacheReason.NetworkError,
+            ShowingFromCacheReason.ProcessingFailed,
+        ),
+        semesters = PreviewSemesters,
+        defaultSemesterId = PreviewDefaultSemesterId,
         disciplines = Resource.Data(PreviewDisciplines),
-        semesterName = PreviewSemester,
+        loadedSemesterId = PreviewDefaultSemesterId,
         disciplinesUpdatedAt = PreviewUpdatedAt,
         attendance = PreviewAttendance,
-    )
-)
-
-@Preview
-@Composable
-private fun BarsScreenProcessingFailedPreview() = BarsScreenPreview(
-    BarsState(
-        profile = PreviewProfile,
-        showingFromCacheReasons = setOf(ShowingFromCacheReason.ProcessingFailed),
-        disciplines = Resource.Data(PreviewDisciplines),
     )
 )
 
@@ -63,9 +107,12 @@ private fun BarsScreenMandatoryQuestionnairesPreview() = BarsScreenPreview(
                 "https://bars.mpei.ru/bars_web/US_Q/QuestionnaireAnswer/ListQuestionnaireAnswer"
             )
         ),
+        semesters = PreviewSemesters,
+        defaultSemesterId = PreviewDefaultSemesterId,
         disciplines = Resource.Data(PreviewDisciplines),
-        semesterName = PreviewSemester,
+        loadedSemesterId = PreviewDefaultSemesterId,
         disciplinesUpdatedAt = PreviewUpdatedAt,
+        attendance = PreviewAttendance,
     )
 )
 
@@ -78,23 +125,17 @@ private fun BarsScreenLoadingPreview() = BarsScreenPreview(BarsState())
 private fun BarsScreenEmptyPreview() = BarsScreenPreview(
     BarsState(
         profile = PreviewProfile,
+        semesters = PreviewSemesters,
+        defaultSemesterId = PreviewDefaultSemesterId,
         disciplines = Resource.Data(emptyList()),
-        semesterName = PreviewSemester,
+        loadedSemesterId = PreviewDefaultSemesterId,
+        attendance = PreviewAttendance,
     )
 )
 
 @PreviewLightDark
 @Composable
 private fun BarsScreenLoginRequiredPreview() = BarsScreenPreview(BarsState(isLoginRequired = true))
-
-@Preview
-@Composable
-private fun BarsScreenLongNamePreview() = BarsScreenPreview(
-    BarsState(
-        profile = Resource.Data(BarsProfile(name = "Константинопольская Александра-Мария", group = "ИЭ-07м-25")),
-        disciplines = Resource.Data(PreviewDisciplines.take(2)),
-    )
-)
 
 @Preview(device = Devices.TABLET)
 @Composable
@@ -112,11 +153,17 @@ private fun BarsScreenPreview(state: BarsState) {
 }
 
 private val PreviewProfile = Resource.Data(BarsProfile(name = "Антон Коломейцев", group = "С-12-16"))
-private const val PreviewSemester = "2025/2026, Весенний семестр"
+private val PreviewDefaultSemesterId = SemesterId("27")
+private val PreviewSemesters = Resource.Data(
+    listOf(
+        SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+        SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
+        SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2024, 2025)),
+    )
+)
 private val PreviewUpdatedAt = Instant.parse("2026-04-14T11:35:00Z")
 private val PreviewAttendance = Resource.Data(
     SemesterAttendance(
-        semesterId = SemesterId("27"),
         total = Attendance(lessons = 192, excused = 16, unexcused = 16),
         updatedAt = PreviewUpdatedAt,
     )
