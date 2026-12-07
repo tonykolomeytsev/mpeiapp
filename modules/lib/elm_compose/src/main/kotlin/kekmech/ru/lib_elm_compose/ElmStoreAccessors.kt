@@ -68,6 +68,7 @@ public fun <Event : Any, Effect : Any, State : Any> rememberElmStore(
 ): Store<Event, Effect, State> {
     return remember(key) {
         val factory = RetainedElmStoreFactory(
+            viewModelStoreOwner = viewModelStoreOwner,
             stateRegistryOwner = savedStateRegistryOwner,
             defaultArgs = Bundle.EMPTY,
             storeFactory = storeFactory,

@@ -21,7 +21,7 @@ retrofit = "3.0.0"
 okhttp = "5.1.0"
 
 # Vivid Money Versions
-elmslie = "3.0.0"
+elmslie = "3.1.0"
 
 # Jetpack Compose Versions
 composeBom = "2026.06.01"
