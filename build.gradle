@@ -29,7 +29,9 @@ plugins {
 }
 
 androidProjectConfiguration {
-    targetSdk = 36
+    targetSdk = 37
+    //noinspection StringShouldBeInt
+    compileSdk = "37.1"
     minSdk = 26
     buildToolsVersion = "37.0.0"
     coreLibraryDesugaringVersion = "2.1.5"

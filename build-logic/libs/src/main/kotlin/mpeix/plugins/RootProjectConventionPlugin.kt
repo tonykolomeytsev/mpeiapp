@@ -13,7 +13,7 @@ internal abstract class RootProjectConventionPlugin : Plugin<Project> {
         registerAndroidProjectConfigurationExtension()
         afterEvaluate {
             val config = getAndroidProjectConfiguration()
-            enableCompileOnlyAndroidJar(config.targetSdk)
+            enableCompileOnlyAndroidJar(config.resolvedCompileSdk)
         }
     }
 }
