@@ -156,9 +156,9 @@ private val PreviewProfile = Resource.Data(BarsProfile(name = "Антон Кол
 private val PreviewDefaultSemesterId = SemesterId("27")
 private val PreviewSemesters = Resource.Data(
     listOf(
-        SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2026)),
-        SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025)),
-        SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025)),
+        SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+        SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
+        SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2024, 2025)),
     )
 )
 private val PreviewUpdatedAt = Instant.parse("2026-04-14T11:35:00Z")

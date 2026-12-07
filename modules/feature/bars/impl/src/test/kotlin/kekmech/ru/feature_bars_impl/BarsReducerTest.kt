@@ -149,9 +149,9 @@ internal class BarsReducerTest : StringSpec({
     "Term rollover drops an out-of-range selected semester back to default" {
         val onOldest = loadedState(selectedSemesterId = PrevSemester2, loadedSemesterId = PrevSemester2)
         val rolledOverOptions = listOf(
-            SemesterOption(SemesterId("28"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2026)),
-            SemesterOption(DefaultSemester, SemesterLabel.SeasonYear(SemesterSeason.Spring, 2026)),
-            SemesterOption(PrevSemester1, SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025)),
+            SemesterOption(SemesterId("28"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2026, 2027)),
+            SemesterOption(DefaultSemester, SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+            SemesterOption(PrevSemester1, SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
         )
 
         val (state, _, commands) = reducer.reduce(
@@ -222,9 +222,9 @@ private val PrevSemester2 = SemesterId("25")
 private val UpdatedAt = Instant.parse("2026-04-14T11:35:00Z")
 
 private val AvailableOptions = listOf(
-    SemesterOption(DefaultSemester, SemesterLabel.SeasonYear(SemesterSeason.Spring, 2026)),
-    SemesterOption(PrevSemester1, SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025)),
-    SemesterOption(PrevSemester2, SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025)),
+    SemesterOption(DefaultSemester, SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+    SemesterOption(PrevSemester1, SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
+    SemesterOption(PrevSemester2, SemesterLabel.SeasonYear(SemesterSeason.Spring, 2024, 2025)),
 )
 
 private fun loadedState(

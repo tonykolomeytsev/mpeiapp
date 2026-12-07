@@ -26,9 +26,9 @@ internal class SemesterOptionsTest : StringSpec({
         )
 
         semesters.toAvailableOptions() shouldContainExactly listOf(
-            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2026)),
-            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025)),
-            SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025)),
+            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
+            SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2024, 2025)),
         )
     }
 
@@ -44,9 +44,9 @@ internal class SemesterOptionsTest : StringSpec({
         )
 
         semesters.toAvailableOptions() shouldContainExactly listOf(
-            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2026)),
-            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025)),
-            SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025)),
+            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
+            SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2024, 2025)),
         )
     }
 
@@ -66,11 +66,26 @@ internal class SemesterOptionsTest : StringSpec({
         )
 
         two.toAvailableOptions() shouldContainExactly listOf(
-            SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025)),
-            SemesterOption(SemesterId("24"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2024)),
+            SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2024, 2025)),
+            SemesterOption(SemesterId("24"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2024, 2025)),
         )
         one.toAvailableOptions() shouldContainExactly listOf(
-            SemesterOption(SemesterId("28"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2026)),
+            SemesterOption(SemesterId("28"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2026, 2027)),
+        )
+    }
+
+    "Single calendar year expands to (year-1)/year for Spring and year/(year+1) for Autumn" {
+        val semesters = Semesters(
+            items = listOf(
+                info("27", "Весна 2026", "2026", SemesterSeason.Spring),
+                info("26", "Осень 2025", "2025", SemesterSeason.Autumn),
+            ),
+            defaultId = SemesterId("27"),
+        )
+
+        semesters.toAvailableOptions() shouldContainExactly listOf(
+            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
         )
     }
 
@@ -85,7 +100,7 @@ internal class SemesterOptionsTest : StringSpec({
         )
 
         semesters.toAvailableOptions() shouldContainExactly listOf(
-            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2026)),
+            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
             SemesterOption(SemesterId("26"), SemesterLabel.Raw("Нестандартный семестр")),
             SemesterOption(SemesterId("25"), SemesterLabel.Raw("2024/2025, без сезона")),
         )
@@ -102,8 +117,8 @@ internal class SemesterOptionsTest : StringSpec({
         )
 
         semesters.toAvailableOptions() shouldContainExactly listOf(
-            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2026)),
-            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025)),
+            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
         )
     }
 
@@ -119,8 +134,8 @@ internal class SemesterOptionsTest : StringSpec({
         val empty = Semesters(items = emptyList(), defaultId = SemesterId("27"))
 
         duplicate.toAvailableOptions() shouldContainExactly listOf(
-            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2026)),
-            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025)),
+            SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+            SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
         )
         empty.toAvailableOptions().shouldBeEmpty()
     }

@@ -14,7 +14,11 @@ private val SingleYearRegex = Regex("""\b(\d{4})\b""")
 /** Display label of a semester option, kept locale-independent in Elm state. */
 @Immutable
 internal sealed interface SemesterLabel {
-    data class SeasonYear(val season: SemesterSeason, val year: Int) : SemesterLabel
+    data class SeasonYear(
+        val season: SemesterSeason,
+        val startYear: Int,
+        val endYear: Int,
+    ) : SemesterLabel
     data class Raw(val text: String) : SemesterLabel
 }
 
@@ -67,33 +71,33 @@ internal fun SemesterInfo.toOption(): SemesterOption =
 
 private fun SemesterInfo.toLabel(): SemesterLabel {
     val season = season ?: return SemesterLabel.Raw(title)
-    val year = calendarYear(season) ?: return SemesterLabel.Raw(title)
-    return SemesterLabel.SeasonYear(season = season, year = year)
+    val (startYear, endYear) = academicYearRange(season) ?: return SemesterLabel.Raw(title)
+    return SemesterLabel.SeasonYear(season = season, startYear = startYear, endYear = endYear)
 }
 
 /**
- * Derives the calendar year of the term from [SemesterInfo.academicYear]:
- * `"2025/2026"` gives 2025 for Autumn and 2026 for Spring.
+ * Resolves the academic year span `(startYear, endYear)` from [SemesterInfo.academicYear]:
+ * - `"2025/2026"` -> `(2025, 2026)` for both Autumn and Spring.
+ * - Single year (e.g. `"2026"`) -> `(2026, 2027)` for Autumn, `(2025, 2026)` for Spring.
  */
-private fun SemesterInfo.calendarYear(season: SemesterSeason): Int? {
+private fun SemesterInfo.academicYearRange(season: SemesterSeason): Pair<Int, Int>? {
     val raw = academicYear ?: return null
     val rangeMatch = AcademicYearRangeRegex.find(raw)
     if (rangeMatch != null) {
-        val groupIndex = when (season) {
-            SemesterSeason.Autumn -> 1
-            SemesterSeason.Spring -> 2
-        }
-        return rangeMatch.groupValues[groupIndex].toIntOrNull()
+        val startYear = rangeMatch.groupValues[1].toIntOrNull()
+        val endYear = rangeMatch.groupValues[2].toIntOrNull()
+        if (startYear != null && endYear != null) return startYear to endYear
     }
-    return SingleYearRegex.find(raw)?.groupValues?.get(1)?.toIntOrNull()
+    val singleYear = SingleYearRegex.find(raw)?.groupValues?.get(1)?.toIntOrNull() ?: return null
+    return when (season) {
+        SemesterSeason.Autumn -> singleYear to (singleYear + 1)
+        SemesterSeason.Spring -> (singleYear - 1) to singleYear
+    }
 }
 
 private fun SemesterInfo.sortKey(): SemesterSortKey? {
     val season = season ?: return null
-    val raw = academicYear ?: return null
-    val startYear = AcademicYearRangeRegex.find(raw)?.groupValues?.get(1)?.toIntOrNull()
-        ?: SingleYearRegex.find(raw)?.groupValues?.get(1)?.toIntOrNull()
-        ?: return null
+    val (startYear, _) = academicYearRange(season) ?: return null
     val seasonOrder = when (season) {
         SemesterSeason.Autumn -> 0
         SemesterSeason.Spring -> 1

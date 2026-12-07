@@ -211,8 +211,8 @@
     <string name="bars_mandatory_questionnaires_description">To continue using BARS, you need to complete the mandatory questionnaires on the website</string>
     <string name="bars_mandatory_questionnaires_open">Open BARS</string>
     <string name="bars_updated_at">Updated %s</string>
-    <string name="bars_semester_autumn">Autumn %d</string>
-    <string name="bars_semester_spring">Spring %d</string>
+    <string name="bars_semester_autumn">Autumn %1$d/%2$d</string>
+    <string name="bars_semester_spring">Spring %1$d/%2$d</string>
     <string name="bars_disciplines_header">Disciplines</string>
     <string name="bars_disciplines_empty_title">Nothing here yet</string>
     <string name="bars_disciplines_empty_subtitle">The list of disciplines for this semester is not available yet</string>

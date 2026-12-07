@@ -110,17 +110,17 @@ private fun SemesterChip(
 private fun SemesterLabel.asText(): String =
     when (this) {
         is SemesterLabel.SeasonYear -> when (season) {
-            SemesterSeason.Autumn -> stringResource(Strings.bars_semester_autumn, year)
-            SemesterSeason.Spring -> stringResource(Strings.bars_semester_spring, year)
+            SemesterSeason.Autumn -> stringResource(Strings.bars_semester_autumn, startYear, endYear)
+            SemesterSeason.Spring -> stringResource(Strings.bars_semester_spring, startYear, endYear)
         }
 
         is SemesterLabel.Raw -> text
     }
 
 private val PreviewSemesterOptions = listOf(
-    SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2026)),
-    SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025)),
-    SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025)),
+    SemesterOption(SemesterId("27"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2025, 2026)),
+    SemesterOption(SemesterId("26"), SemesterLabel.SeasonYear(SemesterSeason.Autumn, 2025, 2026)),
+    SemesterOption(SemesterId("25"), SemesterLabel.SeasonYear(SemesterSeason.Spring, 2024, 2025)),
 )
 
 @PreviewLightDark

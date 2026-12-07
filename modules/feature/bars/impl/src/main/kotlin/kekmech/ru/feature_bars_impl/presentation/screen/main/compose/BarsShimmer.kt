@@ -4,12 +4,15 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -25,7 +28,7 @@ private const val SHIMMER_DISCIPLINES_COUNT = 4
 private val LineShape = RoundedCornerShape(8.dp)
 private val CardShape = RoundedCornerShape(12.dp)
 private val SemesterChipHeight = 39.dp
-private val SemesterChipWidths = listOf(104.dp, 100.dp, 108.dp)
+private val SemesterChipWidths = listOf(144.dp, 140.dp, 144.dp)
 
 /**
  * Full-screen skeleton matching the logged-in BARS screen layout while initial data loads:
@@ -42,7 +45,7 @@ internal fun BarsContentShimmer(modifier: Modifier = Modifier) {
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
         )
         SemesterSelectorPlaceholder(
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+            modifier = Modifier.padding(bottom = 8.dp),
         )
         SectionHeaderPlaceholder(
             width = 148.dp,
@@ -104,11 +107,14 @@ private fun UpdatedAtPlaceholder(modifier: Modifier = Modifier) {
 @Composable
 private fun SemesterSelectorPlaceholder(modifier: Modifier = Modifier) {
     val chipColor = MpeixTheme.palette.surfaceContainer
-    Row(
+    LazyRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+        reverseLayout = true,
+        userScrollEnabled = false,
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        SemesterChipWidths.forEach { width ->
+        items(SemesterChipWidths) { width ->
             Box(
                 Modifier
                     .width(width)
