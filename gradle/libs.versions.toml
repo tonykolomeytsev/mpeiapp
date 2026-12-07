@@ -6,6 +6,7 @@ ksp = "2.3.13"
 coroutines = "1.10.2"
 detekt = "1.23.8"
 mpeix-sdk = "0.4.0"
+coil = "3.6.3"
 
 # AndroidX Versions
 room = "2.8.1"
@@ -38,8 +39,11 @@ agp = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 
 # Single Libraries
 timber = { module = "com.jakewharton.timber:timber", version = "5.0.1" }
-coil-compose = { module = "io.coil-kt:coil-compose", version = "2.7.0" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.9.0" }
+
+# Coil
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 
 # MpeiX SDK
 mpeix-sdk-api = { module = "io.github.tonykolomeytsev:mpeix-sdk-api", version.ref = "mpeix-sdk" }
