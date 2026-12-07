@@ -26,6 +26,9 @@ elmslie = "3.1.0"
 # Jetpack Compose Versions
 composeBom = "2026.06.01"
 
+# Firebase Versions
+firebaseBom = "35.2.0"
+
 # MockServer
 ktor = "2.3.13"
 
@@ -67,9 +70,10 @@ koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 koin-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koin" }
 
 # Firebase Libraries
-firebase-analytics = { module = "com.google.firebase:firebase-analytics", version = "23.0.0" }
-firebase-config = { module = "com.google.firebase:firebase-config", version = "23.0.0" }
-firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics", version = "20.0.1" }
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
+firebase-config = { module = "com.google.firebase:firebase-config" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 
 # Squareup Libraries
 squareup-retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }

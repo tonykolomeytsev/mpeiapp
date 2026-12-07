@@ -16,6 +16,7 @@ dependencies {
     testImplementation(project(":ext_json"))
 
     implementation(libs.androidx.coreKtx)
+    implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
     implementation(libs.compose.material3)
     implementation(libs.koin.compose)

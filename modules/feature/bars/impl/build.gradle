@@ -19,6 +19,7 @@ dependencies {
         implementation(libs.mpeix.sdk.runtime.stub)
     }
 
+    implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
     implementation(libs.koin.android)
     implementation(libs.koin.core)
