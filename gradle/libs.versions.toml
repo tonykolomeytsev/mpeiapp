@@ -1,6 +1,6 @@
 [versions]
 
-agp = "9.5.0" # android gradle plugin
+agp = "9.5.3" # android gradle plugin
 kotlin = "2.4.21"
 ksp = "2.3.13"
 coroutines = "1.10.2"
