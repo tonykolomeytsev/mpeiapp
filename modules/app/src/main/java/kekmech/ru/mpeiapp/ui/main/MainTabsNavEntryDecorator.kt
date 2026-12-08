@@ -186,8 +186,8 @@ private fun MainTabsRailLayout(
     }
 }
 
-private val SnowFlakeColorLight = Color(0xFFD0D0D0)
-private val SnowFlakeColorDark = Color.White
+private val SnowFlakeColorLight = Color(0xFFBCCCE8)
+private val SnowFlakeColorDark = Color.White.copy(alpha = 0.75f)
 
 @Composable
 private fun MainNavigationBar(
