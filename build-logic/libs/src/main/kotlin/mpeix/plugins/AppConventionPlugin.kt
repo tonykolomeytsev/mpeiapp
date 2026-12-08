@@ -5,6 +5,7 @@ import mpeix.plugins.ext.configure
 import mpeix.plugins.features.compose.configureAndroidCompose
 import mpeix.plugins.features.composeonly.setupComposeOnlyCheck
 import mpeix.plugins.features.globalconfig.getAndroidProjectConfiguration
+import mpeix.plugins.features.globalconfig.setupCompileSdk
 import mpeix.plugins.features.unittesting.setupUnitTests
 import mpeix.plugins.setup.Plugins
 import org.gradle.api.JavaVersion
@@ -25,7 +26,7 @@ internal abstract class AppConventionPlugin : Plugin<Project> {
         val config = getAndroidProjectConfiguration()
         configureAndroidCompose(config)
         extensions.configure<ApplicationExtension> {
-            compileSdk = config.targetSdk.get()
+            setupCompileSdk(config)
             buildToolsVersion = config.buildToolsVersion.get()
 
             defaultConfig {

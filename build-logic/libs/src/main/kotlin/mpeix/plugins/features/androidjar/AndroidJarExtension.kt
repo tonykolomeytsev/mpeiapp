@@ -2,7 +2,6 @@ package mpeix.plugins.features.androidjar
 
 import org.gradle.api.Project
 import org.gradle.api.file.ConfigurableFileCollection
-import org.gradle.api.provider.Provider
 import java.io.File
 import java.io.FileInputStream
 import java.nio.file.Path
@@ -11,9 +10,9 @@ import kotlin.io.path.Path
 
 internal const val AndroidJarLocationKey = "MPEIX_INTERNAL__ANDROID_JAR_LOCATION"
 
-internal fun Project.enableCompileOnlyAndroidJar(compileSdk: Provider<Int>) {
+internal fun Project.enableCompileOnlyAndroidJar(compileSdk: String) {
     val androidJarFinder = AndroidJarFinder(rootProject)
-    val androidJar = androidJarFinder.find(compileSdk.get())
+    val androidJar = androidJarFinder.find(compileSdk)
     rootProject.extensions.extraProperties[AndroidJarLocationKey] = androidJar
 }
 
@@ -24,12 +23,26 @@ internal fun Project.enableCompileOnlyAndroidJar(compileSdk: Provider<Int>) {
 private class AndroidJarFinder(private val project: Project) {
 
     /** Find android.jar for the required SDK version */
-    fun find(compileSdk: Int): ConfigurableFileCollection =
-        project.files(
+    fun find(compileSdk: String): ConfigurableFileCollection {
+        val sdkLocation = findSdkLocation()
+        return project.files(
             project.provider {
-                "${findSdkLocation()}/platforms/android-${compileSdk}/android.jar"
+                val platformsDir = sdkLocation.resolve("platforms").toFile()
+                val exactJar = platformsDir.resolve("android-$compileSdk/android.jar")
+                if (exactJar.exists() || '.' in compileSdk) {
+                    exactJar
+                } else {
+                    val dotZeroJar = platformsDir.resolve("android-$compileSdk.0/android.jar")
+                    val major = compileSdk.toIntOrNull()
+                    if (dotZeroJar.exists() || (major != null && major >= 37)) {
+                        dotZeroJar
+                    } else {
+                        exactJar
+                    }
+                }
             },
         )
+    }
 
     private fun findSdkLocation(): Path {
         val localProperties = File(project.rootDir, "local.properties").takeIf { it.exists() }

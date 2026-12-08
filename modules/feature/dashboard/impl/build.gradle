@@ -18,6 +18,7 @@ dependencies {
     implementation(libs.koin.compose)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.vivid.elmslie.core)
+    implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
 
     // for non-fatal analytics

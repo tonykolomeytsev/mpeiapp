@@ -8,6 +8,7 @@ android.buildFeatures{
 }
 
 dependencies {
+    implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.config)
     implementation(libs.compose.material3)
     implementation(libs.koin.core)

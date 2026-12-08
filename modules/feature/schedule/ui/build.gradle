@@ -3,7 +3,7 @@ plugins {
 }
 
 dependencies {
-    implementation(libs.androidx.coreKtx)
+    implementation(libs.androidx.core)
     implementation(libs.compose.material3)
     testImplementation(libs.kotest.assertions)
     testImplementation(libs.kotest.runner)

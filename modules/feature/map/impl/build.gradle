@@ -24,7 +24,7 @@ android {
 dependencies {
     implementation(libs.compose.material3)
 
-    implementation(libs.androidx.coreKtx)
+    implementation(libs.androidx.core)
     implementation(libs.google.maps)
     implementation(libs.google.maps.compose)
     implementation(libs.koin.android)

@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.4.21"
-agp = "9.5.0"
+agp = "9.5.3"
 
 [libraries]
 kotlin-gradle-plugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
