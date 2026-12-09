@@ -1,0 +1,8 @@
+plugins {
+    alias(mpeix.plugins.lib.kotlin)
+}
+
+dependencies {
+    testImplementation(libs.kotest.assertions)
+    testImplementation(libs.kotest.runner)
+}
