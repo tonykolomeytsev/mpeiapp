@@ -2,6 +2,7 @@ package kekmech.ru.lib_network
 
 public object ServiceUrlResolver {
 
+    @Volatile
     private var appEnvironment: AppEnvironment = AppEnvironment.PROD
 
     public fun setAppEnvironment(appEnvironment: AppEnvironment) {

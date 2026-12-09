@@ -29,11 +29,13 @@ import java.time.LocalTime
 import java.util.concurrent.TimeUnit
 
 private const val DEFAULT_REQUEST_TIMEOUT = 15L
+private const val DEFAULT_CALL_TIMEOUT = 30L
 
 public val LibraryNetworkModule: Module = module {
     factoryOf(::DeviceIdProvider)
     factoryOf(::DeviceLocaleProvider)
-    singleOf(::provideRetrofitBuilder) bind Retrofit.Builder::class
+    // Retrofit.Builder is mutable and non-thread-safe: each buildApi() must get its own instance
+    factoryOf(::provideRetrofitBuilder) bind Retrofit.Builder::class
     singleOf(::provideJson) bind Json::class
     single { provideOkHttpClient(getAll()) } bind OkHttpClient::class
 
@@ -59,9 +61,10 @@ private fun provideJson() = Json {
     }
 }
 
-private fun provideOkHttpClient(interceptors: List<Interceptor>) = OkHttpClient.Builder()
+internal fun provideOkHttpClient(interceptors: List<Interceptor>): OkHttpClient = OkHttpClient.Builder()
     .addNetworkInterceptor(HttpLoggingInterceptor().apply { level = Level.BODY })
     .apply { interceptors() += interceptors }
+    .callTimeout(DEFAULT_CALL_TIMEOUT, TimeUnit.SECONDS)
     .readTimeout(DEFAULT_REQUEST_TIMEOUT, TimeUnit.SECONDS)
     .writeTimeout(DEFAULT_REQUEST_TIMEOUT, TimeUnit.SECONDS)
     .connectTimeout(DEFAULT_REQUEST_TIMEOUT, TimeUnit.SECONDS)
