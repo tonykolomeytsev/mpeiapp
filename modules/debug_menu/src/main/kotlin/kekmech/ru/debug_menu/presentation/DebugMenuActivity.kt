@@ -14,9 +14,11 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import kekmech.ru.debug_menu.presentation.navigation.LocalNavBackStack
 import kekmech.ru.debug_menu.presentation.navigation.NavScreen
@@ -71,6 +73,10 @@ internal class DebugMenuActivity : ComponentActivity() {
         NavDisplay(
             backStack = LocalNavBackStack.current,
             modifier = Modifier.fillMaxSize(),
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
         ) { key ->
             when (key) {
                 is NavScreen -> NavEntry<NavKey>(key) { key.Content() }
