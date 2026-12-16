@@ -36,12 +36,12 @@ internal class SelectedScheduleSource(
             .getString(KeySelectedScheduleName, null)
             ?.takeIf { it.isNotBlank() }
             ?: throw IllegalStateException("SelectedSchedule is empty")
-        // derive type from name if it is absent in preferences (for app update v1+ to v2+)
-        val selectedScheduleType = when {
-            selectedScheduleName.matches(GroupNumberPattern) -> ScheduleType.GROUP
-            selectedScheduleName.matches(RoomNamePattern) -> ScheduleType.ROOM
-            else -> ScheduleType.PERSON
-        }
+        // use the persisted type when present; derive from name only as a fallback when absent
+        // (for app update v1+ to v2+ or tests that only seed `selected_group`)
+        val selectedScheduleType = sharedPreferences
+            .getString(KeySelectedScheduleType, null)
+            ?.let(::parseScheduleType)
+            ?: inferScheduleType(selectedScheduleName)
 
         return SelectedSchedule(
             name = selectedScheduleName,
@@ -58,18 +58,28 @@ internal class SelectedScheduleSource(
         sharedPreferences
             .edit()
             .putString(KeySelectedScheduleName, value.name)
-            .putString(KeySelectedScheduleType, value.type.toString())
+            .putString(KeySelectedScheduleType, value.type.name)
             .apply()
     }
+
+    private fun parseScheduleType(rawType: String): ScheduleType? =
+        ScheduleType.entries.firstOrNull { it.name.equals(rawType, ignoreCase = true) }
+
+    private fun inferScheduleType(name: String): ScheduleType =
+        when {
+            name.matches(GroupNumberPattern) -> ScheduleType.GROUP
+            name.matches(RoomNamePattern) -> ScheduleType.ROOM
+            else -> ScheduleType.PERSON
+        }
 
     companion object {
 
         private const val KeySelectedScheduleName = "selected_group"
         private const val KeySelectedScheduleType = "selected_schedule_type"
 
-        val GroupNumberPattern = "[а-яА-Я]+-[а-яА-Я0-9]+-[0-9]+".toRegex()
+        val GroupNumberPattern = "[а-яА-ЯёЁ]+-[а-яА-ЯёЁ0-9]+-[0-9]+".toRegex()
 
-        /** Same as the backend's `VALID_ROOM_NAME_PATTERN`: `Б-405`, `Ж-120а`, `М 1/2` */
-        val RoomNamePattern = "[а-яА-Я]+(-[0-9]+[а-яА-Я]?| [0-9]+/[0-9]+)".toRegex()
+        /** Legacy short room format fallback (`Б-405`, `Ж-120а`, `М 1/2`) when type wasn't persisted */
+        val RoomNamePattern = "[а-яА-ЯёЁ]+(-[0-9]+[а-яА-ЯёЁ]?| [0-9]+/[0-9]+)".toRegex()
     }
 }

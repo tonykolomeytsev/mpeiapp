@@ -223,8 +223,36 @@ class FindScheduleReducerTest : BehaviorSpec({
         private const val CORRECT_NAME = "С-06-18"
         private const val TEACHER_NAME_WITH_YO = "Алёшин Иван Николаевич"
         private const val INVALID_NAME = "С-vv--"
-        private val ROOM_NAMES = listOf("Б-405", "Ж-120а", "ГПМ-1", "М 1/2", "А 10/101")
-        private val INVALID_ROOM_NAMES = listOf("Б-", "Б-405аб", "Б 1/", "Б  1/2", "Б-1/2", "B-405")
+        private val ROOM_NAMES = listOf(
+            "Б-405",
+            "Ж-120а",
+            "ГПМ-1",
+            "М 1/2",
+            "А 10/101",
+            "Спортивные объекты/спортзал",
+            "А-413 зал 1",
+            "Большой актовый зал",
+            "Кафедра ФиС, каб.5",
+            "М-200(лаб)",
+            "Зал №1",
+            "Зал полётов",
+            "Кафедра физ.",
+        )
+        private val INVALID_ROOM_NAMES = listOf(
+            "Б",
+            "Б-",
+            "-103",
+            "12345",
+            "B-405",
+            "Б 1/",
+            "/Б 1",
+            "Б-103//М-801",
+            "Б-103/../М-801",
+            "Б-103/.",
+            "Б-103\\1",
+            "Б-103'; --",
+            "А".repeat(65),
+        )
         private val UNKNOWN_ERROR = IllegalStateException("Unknown error!")
     }
 }

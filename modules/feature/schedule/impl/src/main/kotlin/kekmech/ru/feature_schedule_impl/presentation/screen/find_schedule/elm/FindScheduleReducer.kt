@@ -12,12 +12,21 @@ import kekmech.ru.feature_schedule_impl.presentation.screen.find_schedule.elm.Fi
 import kekmech.ru.feature_schedule_impl.presentation.screen.find_schedule.elm.FindScheduleEvent as Event
 import kekmech.ru.feature_schedule_impl.presentation.screen.find_schedule.elm.FindScheduleState as State
 
-val GROUP_NUMBER_PATTERN = "[а-яА-Я]+-[а-яА-Я0-9]+-[0-9]+".toRegex()
+private const val MAX_ROOM_NAME_LEN = 64
+
+val GROUP_NUMBER_PATTERN = "[а-яА-ЯёЁ]+-[а-яА-ЯёЁ0-9]+-[0-9]+".toRegex()
 // Ё and ё are outside of the А-я range, and teachers names may have them (e.g. Алёшин)
 val PERSON_NAME_PATTERN = "[а-яА-ЯёЁ]+\\s+([а-яА-ЯёЁ]+\\s?)+".toRegex()
 
-/** Same as the backend's `VALID_ROOM_NAME_PATTERN`: `Б-405`, `Ж-120а`, `М 1/2` */
-val ROOM_NAME_PATTERN = "[а-яА-Я]+(-[0-9]+[а-яА-Я]?| [0-9]+/[0-9]+)".toRegex()
+/**
+ * Same as the backend's `VALID_ROOM_NAME_PATTERN`: standard codes (`Б-405`, `Ж-120а`, `М 1/2`)
+ * as well as descriptive MPEI room names (`Спортивные объекты/спортзал`, `А-413 зал 1`,
+ * `Большой актовый зал`, `Кафедра ФиС, каб.5`, `М-200(лаб)`).
+ */
+val ROOM_NAME_PATTERN = "[а-яёА-ЯЁ0-9][а-яёА-ЯЁ0-9 \\-/.,()№]*[а-яёА-ЯЁ0-9).]".toRegex()
+
+private val CYRILLIC_PATTERN = "[а-яёА-ЯЁ]".toRegex()
+private val FORBIDDEN_ROOM_SEQUENCES = listOf("..", "//", "/.", "./")
 
 internal class FindScheduleReducer :
     ScreenReducer<Event, Ui, Internal, State, Effect, Command>(
@@ -59,9 +68,10 @@ internal class FindScheduleReducer :
         when (event) {
             is Ui.Init -> Unit
             is Ui.Click.Continue -> {
-                if (event.scheduleName.isValidScheduleName()) {
+                val scheduleName = event.scheduleName.trim()
+                if (scheduleName.isValidScheduleName()) {
                     state { copy(isLoading = true) }
-                    commands { +Command.FindSchedule(name = event.scheduleName) }
+                    commands { +Command.FindSchedule(name = scheduleName) }
                 } else {
                     effects { +Effect.ShowInvalidInputError }
                 }
@@ -82,10 +92,17 @@ internal class FindScheduleReducer :
         }
     }
 
-    private fun String.isValidScheduleName() =
-        isNotBlank() && (
+    private fun String.isValidScheduleName(): Boolean =
+        isNotEmpty() && (
             matches(GROUP_NUMBER_PATTERN) ||
                 matches(PERSON_NAME_PATTERN) ||
-                matches(ROOM_NAME_PATTERN)
+                isValidRoomName()
             )
+
+    private fun String.isValidRoomName(): Boolean {
+        if (length > MAX_ROOM_NAME_LEN || FORBIDDEN_ROOM_SEQUENCES.any { it in this }) {
+            return false
+        }
+        return CYRILLIC_PATTERN.containsMatchIn(this) && matches(ROOM_NAME_PATTERN)
+    }
 }
