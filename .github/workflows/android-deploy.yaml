@@ -112,8 +112,29 @@ jobs:
           track: internal
           status: completed
 
+  notify:
+    name: Send Telegram Notification
+    runs-on: ubuntu-latest
+    needs: [build, github-release, google-play]
+    continue-on-error: true
+    steps:
       - name: Send Telegram message
-        uses: appleboy/telegram-action@master
+        id: telegram
+        continue-on-error: true
+        uses: appleboy/telegram-action@v1.1.2
+        with:
+          to: ${{ secrets.TELEGRAM_BOT_ID }}
+          token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          format: markdown
+          message: 📱 **MpeiX Android ${{ needs.build.outputs.release_version }}** has been deployed to Google Play
+
+      - name: Wait before retry
+        if: steps.telegram.outcome == 'failure'
+        run: sleep 5
+
+      - name: Retry Telegram message
+        if: steps.telegram.outcome == 'failure'
+        uses: appleboy/telegram-action@v1.1.2
         with:
           to: ${{ secrets.TELEGRAM_BOT_ID }}
           token: ${{ secrets.TELEGRAM_BOT_TOKEN }}
