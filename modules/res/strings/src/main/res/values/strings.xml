@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- НУМЕРАЦИЯ ПАР-->
     <string-array name="classes_numbers">
         <item>Очередная пара</item>
@@ -211,6 +211,24 @@
     <string name="bars_mandatory_questionnaires_description">Для продолжения работы в БАРС необходимо заполнить обязательные анкеты на сайте</string>
     <string name="bars_mandatory_questionnaires_open">Открыть БАРС</string>
     <string name="bars_updated_at">Обновлено %s</string>
+    <string name="bars_updated_at_just_now">Обновлено только что</string>
+    <string name="bars_updated_at_minute_ago">Обновлено минуту назад</string>
+    <plurals name="bars_updated_at_minutes_ago" tools:ignore="UnusedQuantity">
+        <item quantity="one">Обновлено %d минуту назад</item>
+        <item quantity="few">Обновлено %d минуты назад</item>
+        <item quantity="many">Обновлено %d минут назад</item>
+        <item quantity="other">Обновлено %d минут назад</item>
+    </plurals>
+    <string name="bars_updated_at_hour_ago">Обновлено час назад</string>
+    <plurals name="bars_updated_at_hours_ago" tools:ignore="UnusedQuantity">
+        <item quantity="one">Обновлено %d час назад</item>
+        <item quantity="few">Обновлено %d часа назад</item>
+        <item quantity="many">Обновлено %d часов назад</item>
+        <item quantity="other">Обновлено %d часов назад</item>
+    </plurals>
+    <string name="bars_updated_at_today">Обновлено сегодня в %s</string>
+    <string name="bars_updated_at_yesterday">Обновлено вчера в %s</string>
+    <string name="bars_updated_at_day_before_yesterday">Обновлено позавчера в %s</string>
     <string name="bars_semester_autumn">Осень %1$d/%2$d</string>
     <string name="bars_semester_spring">Весна %1$d/%2$d</string>
     <string name="bars_disciplines_header">Дисциплины</string>

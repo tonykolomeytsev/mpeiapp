@@ -211,6 +211,20 @@
     <string name="bars_mandatory_questionnaires_description">To continue using BARS, you need to complete the mandatory questionnaires on the website</string>
     <string name="bars_mandatory_questionnaires_open">Open BARS</string>
     <string name="bars_updated_at">Updated %s</string>
+    <string name="bars_updated_at_just_now">Updated just now</string>
+    <string name="bars_updated_at_minute_ago">Updated a minute ago</string>
+    <plurals name="bars_updated_at_minutes_ago">
+        <item quantity="one">Updated %d minute ago</item>
+        <item quantity="other">Updated %d minutes ago</item>
+    </plurals>
+    <string name="bars_updated_at_hour_ago">Updated an hour ago</string>
+    <plurals name="bars_updated_at_hours_ago">
+        <item quantity="one">Updated %d hour ago</item>
+        <item quantity="other">Updated %d hours ago</item>
+    </plurals>
+    <string name="bars_updated_at_today">Updated today at %s</string>
+    <string name="bars_updated_at_yesterday">Updated yesterday at %s</string>
+    <string name="bars_updated_at_day_before_yesterday">Updated 2 days ago at %s</string>
     <string name="bars_semester_autumn">Autumn %1$d/%2$d</string>
     <string name="bars_semester_spring">Spring %1$d/%2$d</string>
     <string name="bars_disciplines_header">Disciplines</string>
