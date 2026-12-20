@@ -5,8 +5,10 @@ import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdk
 import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdkConfig
 import io.github.tonykolomeytsev.mpeix.sdk.SdkLogger
 import io.github.tonykolomeytsev.mpeix.sdk.provider.MpeixSdkProvider
+import kekmech.ru.feature_bars_attendance_api.data.repository.BarsAttendanceRepository
 import kekmech.ru.feature_bars_auth_api.data.repository.BarsAuthRepository
 import kekmech.ru.feature_bars_auth_api.data.repository.BarsProfileRepository
+import kekmech.ru.feature_bars_sdk_impl.data.repository.SdkBarsAttendanceRepository
 import kekmech.ru.feature_bars_sdk_impl.data.repository.SdkBarsAuthRepository
 import kekmech.ru.feature_bars_sdk_impl.data.repository.SdkBarsProfileRepository
 import kekmech.ru.feature_bars_sdk_impl.data.repository.SdkBarsStudyRepository
@@ -37,6 +39,7 @@ val FeatureBarsSdkModule = module {
     single<BarsAuthRepository> { SdkBarsAuthRepository(inject(), get()) }
     factory<BarsProfileRepository> { SdkBarsProfileRepository(inject()) }
     factory<BarsStudyRepository> { SdkBarsStudyRepository(inject()) }
+    factory<BarsAttendanceRepository> { SdkBarsAttendanceRepository(inject()) }
 }
 
 private val LogLevel.priority: Int
