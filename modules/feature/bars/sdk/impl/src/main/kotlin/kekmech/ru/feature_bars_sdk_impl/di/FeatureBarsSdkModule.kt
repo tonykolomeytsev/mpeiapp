@@ -9,8 +9,10 @@ import kekmech.ru.feature_bars_auth_api.data.repository.BarsAuthRepository
 import kekmech.ru.feature_bars_auth_api.data.repository.BarsProfileRepository
 import kekmech.ru.feature_bars_sdk_impl.data.repository.SdkBarsAuthRepository
 import kekmech.ru.feature_bars_sdk_impl.data.repository.SdkBarsProfileRepository
+import kekmech.ru.feature_bars_sdk_impl.data.repository.SdkBarsStudyRepository
 import kekmech.ru.feature_bars_sdk_impl.data.sdk.SdkCrashlyticsEventSink
 import kekmech.ru.feature_bars_sdk_impl.data.storage.BarsProfileIdStorage
+import kekmech.ru.feature_bars_study_api.data.repository.BarsStudyRepository
 import kekmech.ru.lib_app_info.AppVersionName
 import org.koin.android.ext.koin.androidApplication
 import org.koin.core.module.dsl.singleOf
@@ -34,6 +36,7 @@ val FeatureBarsSdkModule = module {
     singleOf(::BarsProfileIdStorage)
     single<BarsAuthRepository> { SdkBarsAuthRepository(inject(), get()) }
     factory<BarsProfileRepository> { SdkBarsProfileRepository(inject()) }
+    factory<BarsStudyRepository> { SdkBarsStudyRepository(inject()) }
 }
 
 private val LogLevel.priority: Int
