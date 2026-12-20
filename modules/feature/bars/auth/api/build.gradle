@@ -1,0 +1,13 @@
+plugins {
+    alias(mpeix.plugins.feature.api)
+}
+
+dependencies {
+    api(project(":lib_cached_data"))
+    api(project(":feature_bars_error_api"))
+
+    implementation(libs.kotlinx.coroutines.core)
+
+    testImplementation(libs.kotest.assertions)
+    testImplementation(libs.kotest.runner)
+}
