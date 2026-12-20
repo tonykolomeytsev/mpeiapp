@@ -1,16 +1,20 @@
 package kekmech.ru.feature_bars_impl.sync
 
 import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdk
-import io.github.tonykolomeytsev.mpeix.sdk.RefreshResult
+import io.github.tonykolomeytsev.mpeix.sdk.RefreshResult as SdkRefreshResult
 import io.github.tonykolomeytsev.mpeix.sdk.SdkError
 import kekmech.ru.feature_bars_auth_api.data.repository.BarsAuthRepository
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfileId
 import kekmech.ru.feature_bars_auth_api.domain.usecase.ResolveProfileToOpenUseCase
 import kekmech.ru.feature_bars_impl.data.sdk.toSdkProfileId
+import kekmech.ru.feature_bars_impl.data.sdk.toSdkSemesterId
+import kekmech.ru.feature_bars_study_api.data.repository.BarsStudyRepository
+import kekmech.ru.lib_cached_data.RefreshResult
+import kekmech.ru.lib_cached_data.updatedAtOrNull
+import kekmech.ru.lib_cached_data.valueOrNull
 import kotlinx.coroutines.flow.first
-import kotlin.time.Clock
-import kotlin.time.Duration.Companion.hours
-import kotlin.time.Instant
+import java.time.Duration
+import java.time.Instant
 
 /**
  * Refreshes what the BARS tab shows (the grades page and the attendance total) of every signed in account,
@@ -24,8 +28,9 @@ import kotlin.time.Instant
 internal class SyncBarsUseCase(
     private val sdk: MpeixSdk,
     private val authRepository: BarsAuthRepository,
+    private val studyRepository: BarsStudyRepository,
     private val resolveProfileToOpen: ResolveProfileToOpenUseCase,
-    private val now: () -> Instant = { Clock.System.now() },
+    private val now: () -> Instant = { Instant.now() },
 ) {
 
     /**
@@ -38,19 +43,19 @@ internal class SyncBarsUseCase(
     }
 
     private suspend fun refresh(id: BarsProfileId): Boolean {
-        val sdkId = id.toSdkProfileId()
         // The user refreshed it lately: the session was renewed by that request
-        val updatedAt = sdk.bars.study.academicPerformance(sdkId).first().updatedAt
-        if (updatedAt != null && now() - updatedAt < FreshFor) return true
+        val updatedAt = studyRepository.observeAcademicPerformance(id).first().updatedAtOrNull
+        if (updatedAt != null && Duration.between(updatedAt, now()) < FreshFor) return true
 
         // The profile comes from the same page
-        val grades = sdk.bars.study.refresh(sdkId)
-        if (grades is RefreshResult.Failed) return !grades.error.mayPass()
+        val grades = studyRepository.refresh(id)
+        if (grades is RefreshResult.Failed) return !grades.error.isTransient
 
         // After the refresh: the grades may have brought a new semester
-        val semesterId = sdk.bars.study.academicPerformance(sdkId).first().value?.current?.info?.id ?: return true
-        val attendance = sdk.bars.attendance.refreshSummary(sdkId, semesterId)
-        return attendance !is RefreshResult.Failed || !attendance.error.mayPass()
+        val semesterId = studyRepository.observeAcademicPerformance(id).first().valueOrNull?.current?.info?.id
+            ?: return true
+        val attendance = sdk.bars.attendance.refreshSummary(id.toSdkProfileId(), semesterId.toSdkSemesterId())
+        return attendance !is SdkRefreshResult.Failed || !attendance.error.mayPass()
     }
 
     /** The session is over, the site changed, or mandatory questionnaires block access: retrying now won't help */
@@ -65,6 +70,6 @@ internal class SyncBarsUseCase(
 
     private companion object {
 
-        val FreshFor = 4.hours
+        val FreshFor: Duration = Duration.ofHours(4)
     }
 }

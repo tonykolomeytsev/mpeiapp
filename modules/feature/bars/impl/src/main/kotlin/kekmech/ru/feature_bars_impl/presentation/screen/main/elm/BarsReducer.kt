@@ -1,9 +1,9 @@
 package kekmech.ru.feature_bars_impl.presentation.screen.main.elm
 
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfileId
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Internal
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Ui
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
 import kekmech.ru.lib_elm.Resource
 import kekmech.ru.lib_elm.toResource
 import money.vivid.elmslie.core.store.ScreenReducer

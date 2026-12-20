@@ -7,14 +7,14 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import io.github.tonykolomeytsev.mpeix.sdk.Attendance
 import io.github.tonykolomeytsev.mpeix.sdk.DiagnosticId
 import io.github.tonykolomeytsev.mpeix.sdk.SdkError
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterSeason
 import kekmech.ru.feature_bars_impl.data.sdk.SdkErrorException
 import kekmech.ru.feature_bars_impl.presentation.compose.PreviewDisciplines
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.ShowingFromCacheReason
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsProfile
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsState
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.SemesterAttendance
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterSeason
 import kekmech.ru.lib_elm.Resource
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kotlinx.coroutines.flow.emptyFlow

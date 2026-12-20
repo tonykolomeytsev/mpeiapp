@@ -1,11 +1,12 @@
 package kekmech.ru.feature_bars_impl
 
 import io.github.tonykolomeytsev.mpeix.sdk.Attendance
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterSeason
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsAccountId
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfileId
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsSubaccountId
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterSeason
+import kekmech.ru.feature_bars_study_api.domain.model.Discipline
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -230,7 +231,7 @@ private val AvailableOptions = listOf(
 private fun loadedState(
     selectedSemesterId: SemesterId? = null,
     loadedSemesterId: SemesterId? = DefaultSemester,
-    disciplines: Resource<List<io.github.tonykolomeytsev.mpeix.sdk.Discipline>> = Resource.Data(PreviewDisciplines),
+    disciplines: Resource<List<Discipline>> = Resource.Data(PreviewDisciplines),
     attendance: Resource<SemesterAttendance> = Resource.Data(
         SemesterAttendance(Attendance(lessons = 192, excused = 16, unexcused = 16), UpdatedAt)
     ),

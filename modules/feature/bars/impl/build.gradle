@@ -12,7 +12,7 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons)
 
-    // Temporary until Steps 3-5 migrate Study and Attendance out of :feature_bars_impl
+    // Temporary until Steps 4-5 migrate Attendance out of :feature_bars_impl
     implementation(libs.mpeix.sdk.api)
 
     implementation(platform(libs.firebase.bom))
@@ -35,6 +35,7 @@ dependencies {
     implementation(project(":lib_network"))
     implementation(project(":feature_app_settings_api"))
     implementation(project(":feature_bars_auth_api"))
+    implementation(project(":feature_bars_study_api"))
     implementation(project(":feature_bars_ui"))
 
     implementation(project(":ext_kotlin"))

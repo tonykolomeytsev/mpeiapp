@@ -7,7 +7,6 @@ import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdk
 import io.github.tonykolomeytsev.mpeix.sdk.RefreshState as SdkRefreshState
 import io.github.tonykolomeytsev.mpeix.sdk.Resource as SdkResource
 import io.github.tonykolomeytsev.mpeix.sdk.SdkError
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
 import kekmech.ru.feature_app_settings_api.AppSettingsFeatureLauncher
 import kekmech.ru.feature_bars_auth_api.BarsAuthFeatureLauncher
 import kekmech.ru.feature_bars_auth_api.data.repository.BarsAuthRepository
@@ -17,8 +16,8 @@ import kekmech.ru.feature_bars_error_api.domain.model.BarsError
 import kekmech.ru.feature_bars_error_api.domain.model.BarsException
 import kekmech.ru.feature_bars_impl.data.sdk.SdkErrorException
 import kekmech.ru.feature_bars_impl.data.sdk.toSdkProfileId
+import kekmech.ru.feature_bars_impl.data.sdk.toSdkSemesterId
 import kekmech.ru.feature_bars_impl.navigation.BarsAttendanceScreenKey
-import kekmech.ru.feature_bars_impl.navigation.BarsDetailsScreenKey
 import kekmech.ru.feature_bars_impl.presentation.screen.main.admissionYearOf
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.ShowingFromCacheReason
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Internal
@@ -35,6 +34,9 @@ import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Inter
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Internal.ObserveSemestersSuccess
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Internal.SubscribeAuthStatusSuccess
 import kekmech.ru.feature_bars_impl.presentation.screen.main.toAvailableOptions
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
+import kekmech.ru.feature_bars_study_api.BarsStudyFeatureLauncher
+import kekmech.ru.feature_bars_study_api.data.repository.BarsStudyRepository
 import kekmech.ru.lib_cached_data.CachedData
 import kekmech.ru.lib_cached_data.RefreshState
 import kekmech.ru.lib_cached_data.valueOrNull
@@ -55,6 +57,8 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import money.vivid.elmslie.core.store.Actor
+import java.time.Instant as JavaInstant
+import kotlin.time.Instant as KotlinInstant
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfile as DomainBarsProfile
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsComposeCommand as Command
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent as Event
@@ -66,11 +70,14 @@ private const val ObserveAttendanceKey = "ObserveAttendance"
 private const val ObserveCacheReasonsKey = "ObserveCacheReasons"
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@Suppress("LongParameterList")
 internal class BarsActor(
     private val sdk: MpeixSdk,
     private val authRepository: BarsAuthRepository,
     private val profileRepository: BarsProfileRepository,
+    private val studyRepository: BarsStudyRepository,
     private val authFeatureLauncher: BarsAuthFeatureLauncher,
+    private val studyFeatureLauncher: BarsStudyFeatureLauncher,
     private val appSettingsFeatureLauncher: AppSettingsFeatureLauncher,
     private val router: Router,
 ) : Actor<Command, Event>() {
@@ -103,19 +110,19 @@ internal class BarsActor(
 
             is Command.ObserveSemesters -> withProfile(command.profileId) { id ->
                 combine(
-                    sdk.bars.study.semesters(id.toSdkProfileId()),
+                    studyRepository.observeSemesters(id),
                     profileRepository.observeProfile(id),
                 ) { semesters, profile -> semesters to profile.valueOrNull?.group }
             }
-                .mapNotNull { (resource, group) ->
-                    val semesters = resource.value
-                    when {
-                        semesters != null -> ObserveSemestersSuccess(
+                .mapNotNull { (data, group) ->
+                    when (data) {
+                        is CachedData.Loading -> null
+                        is CachedData.Loaded -> ObserveSemestersSuccess(
                             profileId = command.profileId,
-                            semesters = semesters.toAvailableOptions(admissionYear = admissionYearOf(group)),
-                            defaultSemesterId = semesters.defaultId,
+                            semesters = data.value.toAvailableOptions(admissionYear = admissionYearOf(group)),
+                            defaultSemesterId = data.value.defaultId,
                         )
-                        else -> resource.firstLoadFailure()?.let { ObserveSemestersFailure(command.profileId, it) }
+                        is CachedData.Failed -> ObserveSemestersFailure(command.profileId, BarsException(data.error))
                     }
                 }
                 .distinctUntilChanged()
@@ -135,7 +142,7 @@ internal class BarsActor(
 
             is Command.RefreshSemester -> actorFlow {
                 val id = authRepository.getCurrentProfileId() ?: return@actorFlow
-                sdk.bars.study.refresh(id.toSdkProfileId(), command.semesterId)
+                studyRepository.refresh(id, command.semesterId)
             }.mapEvents()
 
             is Command.OpenAppSettings -> navigate { appSettingsFeatureLauncher.launch() }
@@ -143,9 +150,7 @@ internal class BarsActor(
             is Command.OpenAccounts -> navigate { authFeatureLauncher.launchAccounts() }
 
             is Command.OpenDetails -> navigate {
-                router.executeCommand(
-                    AddScreenForward(BarsDetailsScreenKey(command.disciplineId.value, command.semesterId.value))
-                )
+                studyFeatureLauncher.launchDisciplineDetails(command.disciplineId, command.semesterId)
             }
 
             is Command.OpenAttendance -> navigate {
@@ -159,19 +164,22 @@ internal class BarsActor(
             .flatMapLatest { id -> if (id == profileId) block(id) else emptyFlow() }
 
     private fun observeSemester(profileId: BarsProfileId, semesterId: SemesterId?): Flow<Event> =
-        withProfile(profileId) { sdk.bars.study.semester(it.toSdkProfileId(), semesterId) }
-            .mapNotNull { resource ->
-                val semester = resource.value
-                when {
-                    semester != null -> ObserveSemesterSuccess(
+        withProfile(profileId) { studyRepository.observeSemester(it, semesterId) }
+            .map { data ->
+                when (data) {
+                    is CachedData.Loading -> ObserveSemesterLoading(profileId, semesterId)
+                    is CachedData.Loaded -> ObserveSemesterSuccess(
                         profileId = profileId,
                         requestedSemesterId = semesterId,
-                        semesterId = semester.info.id,
-                        disciplines = semester.disciplines,
-                        updatedAt = resource.updatedAt,
+                        semesterId = data.value.info.id,
+                        disciplines = data.value.disciplines,
+                        updatedAt = data.updatedAt?.toKotlinInstant(),
                     )
-                    resource.refresh is SdkRefreshState.InProgress -> ObserveSemesterLoading(profileId, semesterId)
-                    else -> resource.firstLoadFailure()?.let { ObserveSemesterFailure(profileId, semesterId, it) }
+                    is CachedData.Failed -> ObserveSemesterFailure(
+                        profileId = profileId,
+                        requestedSemesterId = semesterId,
+                        throwable = BarsException(data.error),
+                    )
                 }
             }
             .mapEvents(
@@ -181,7 +189,7 @@ internal class BarsActor(
             .switch(ObserveSemesterKey)
 
     private fun observeAttendance(profileId: BarsProfileId, semesterId: SemesterId?): Flow<Event> =
-        withProfile(profileId) { sdk.bars.attendance.summary(it.toSdkProfileId(), semesterId) }
+        withProfile(profileId) { sdk.bars.attendance.summary(it.toSdkProfileId(), semesterId?.toSdkSemesterId()) }
             .mapNotNull { resource ->
                 val summary = resource.value
                 when {
@@ -204,18 +212,17 @@ internal class BarsActor(
     // are skipped: the banner keeps the reasons of the last finished refresh instead of blinking
     private fun observeCacheReasons(profileId: BarsProfileId, semesterId: SemesterId?): Flow<Event> =
         withProfile(profileId) { id ->
-            val sdkId = id.toSdkProfileId()
             combine(
                 profileRepository.observeProfile(id),
-                sdk.bars.study.semester(sdkId, semesterId),
-                sdk.bars.attendance.summary(sdkId, semesterId),
+                studyRepository.observeSemester(id, semesterId),
+                sdk.bars.attendance.summary(id.toSdkProfileId(), semesterId?.toSdkSemesterId()),
             ) { profile, semester, attendance ->
                 Triple(profile, semester, attendance)
             }
         }
             .filter { (profile, semester, attendance) ->
                 !(profile is CachedData.Loaded && profile.isRefreshing) &&
-                    semester.refresh !is SdkRefreshState.InProgress &&
+                    !(semester is CachedData.Loaded && semester.isRefreshing) &&
                     attendance.refresh !is SdkRefreshState.InProgress
             }
             .map { (profile, semester, attendance) ->
@@ -238,8 +245,8 @@ internal class BarsActor(
         val sdkId = id.toSdkProfileId()
         coroutineScope {
             launch { profileRepository.refreshProfile(id) }
-            launch { sdk.bars.study.refresh(sdkId, semesterId) }
-            launch { sdk.bars.attendance.refreshSummary(sdkId, semesterId) }
+            launch { studyRepository.refresh(id, semesterId) }
+            launch { sdk.bars.attendance.refreshSummary(sdkId, semesterId?.toSdkSemesterId()) }
         }
     }.mapEvents(
         eventMapper = { Internal.RefreshSuccess },
@@ -272,6 +279,10 @@ internal class BarsActor(
             name = shortName,
             group = group.orEmpty(),
         )
+
+    /** Temporary bridge until Step 4 migrates Attendance and UpdatedAtCaption onto `java.time.Instant`. */
+    private fun JavaInstant.toKotlinInstant(): KotlinInstant =
+        KotlinInstant.fromEpochSeconds(epochSecond, nano)
 }
 
 /** Why this cached snapshot shows stale data. Empty when no cached value exists yet. */
@@ -300,7 +311,7 @@ internal fun CachedData<*, BarsError>.cacheReasons(): Set<ShowingFromCacheReason
     }
 }
 
-/** Temporary bridge until Steps 3-4 migrate Study and Attendance onto [CachedData]. */
+/** Temporary bridge until Step 4 migrates Attendance onto [CachedData]. */
 internal fun SdkResource<*>.cacheReasons(): Set<ShowingFromCacheReason> = buildSet {
     if (value == null) return@buildSet
     if (completeness == Completeness.Partial) add(ShowingFromCacheReason.ProcessingFailed)

@@ -1,10 +1,5 @@
 package kekmech.ru.feature_bars_impl.curriculum
 
-import io.github.tonykolomeytsev.mpeix.sdk.Assessment
-import io.github.tonykolomeytsev.mpeix.sdk.Discipline
-import io.github.tonykolomeytsev.mpeix.sdk.Semester
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterSeason
-import io.github.tonykolomeytsev.mpeix.sdk.SiteDate
 import kekmech.ru.feature_bars_impl.data.model.CurriculumAssessmentDto
 import kekmech.ru.feature_bars_impl.data.model.CurriculumAssessmentTypeDto
 import kekmech.ru.feature_bars_impl.data.model.CurriculumControlPointDto
@@ -13,6 +8,11 @@ import kekmech.ru.feature_bars_impl.data.model.CurriculumDisciplineDto
 import kekmech.ru.feature_bars_impl.data.model.CurriculumReportDto
 import kekmech.ru.feature_bars_impl.data.model.CurriculumSeasonDto
 import kekmech.ru.feature_bars_impl.data.model.CurriculumSemesterDto
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterSeason
+import kekmech.ru.feature_bars_study_api.domain.model.Assessment
+import kekmech.ru.feature_bars_study_api.domain.model.Discipline
+import kekmech.ru.feature_bars_study_api.domain.model.SemesterCurriculum
+import java.time.LocalDate
 import java.util.Locale
 
 /**
@@ -22,7 +22,7 @@ import java.util.Locale
  * Null when the semester can't be matched with the reports of other students and other years (no academic
  * year or season), or has no disciplines.
  */
-internal fun curriculumReportOf(group: String, semester: Semester): CurriculumReportDto? {
+internal fun curriculumReportOf(group: String, semester: SemesterCurriculum): CurriculumReportDto? {
     val info = semester.info
     val groupName = group.trim().ifEmpty { null } ?: return null
     val academicYear = info.academicYear?.trim()?.ifEmpty { null } ?: return null
@@ -68,12 +68,11 @@ private val Assessment.type: CurriculumAssessmentTypeDto
     }
 
 /**
- * The SDK keeps "(руководитель - …)" out of the name, except when the header doesn't split: then the name is
- * the whole header line, supervisor included.
+ * Keeps "(руководитель - …)" out of the name when the header didn't split and holds the supervisor.
  */
 private fun String.withoutSupervisor(): String = replace(Supervisor, "").trim()
 
 private val Supervisor = Regex("""\s*\(\s*руководител[^)]*\)""", RegexOption.IGNORE_CASE)
 
 /** ROOT: some locales format digits with other characters */
-private fun SiteDate.iso(): String = String.format(Locale.ROOT, "%04d-%02d-%02d", year, month, day)
+private fun LocalDate.iso(): String = String.format(Locale.ROOT, "%04d-%02d-%02d", year, monthValue, dayOfMonth)

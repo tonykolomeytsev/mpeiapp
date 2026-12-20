@@ -20,12 +20,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
-import io.github.tonykolomeytsev.mpeix.sdk.Discipline
 import kekmech.ru.ext_kotlin.capitalizeSafe
-import kekmech.ru.feature_bars_impl.presentation.compose.MarkItem
 import kekmech.ru.feature_bars_impl.presentation.compose.PreviewDisciplines
-import kekmech.ru.feature_bars_impl.presentation.compose.numeric
 import kekmech.ru.feature_bars_impl.presentation.compose.previewDiscipline
+import kekmech.ru.feature_bars_study_api.domain.model.Discipline
+import kekmech.ru.feature_bars_ui.MarkItem
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kotlin.math.roundToInt
 import kekmech.ru.res_strings.R.string as Strings
@@ -40,7 +39,7 @@ internal fun DisciplineItem(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(12.dp)
-    val finalMark = discipline.finalGrade?.numeric
+    val finalMark = discipline.finalGrade?.numericValue
     val roundedFinalMark = finalMark?.roundToInt()
     val isPassed = roundedFinalMark != null && roundedFinalMark >= PASSING_FINAL_GRADE
     val titleColor = if (isPassed) {
@@ -81,7 +80,7 @@ internal fun DisciplineItem(
                 .joinToString(" • ")
         }
         val marks =
-            remember(discipline) { discipline.controlPoints.mapNotNull { it.mark?.numeric } }
+            remember(discipline) { discipline.controlPoints.mapNotNull { it.mark?.numericValue } }
         Text(
             text = personAndType,
             color = subtitleColor,

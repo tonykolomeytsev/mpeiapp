@@ -24,10 +24,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterSeason
 import kekmech.ru.feature_bars_impl.presentation.screen.main.SemesterLabel
 import kekmech.ru.feature_bars_impl.presentation.screen.main.SemesterOption
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterSeason
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kekmech.ru.res_strings.R.string as Strings
 

@@ -99,6 +99,7 @@ dependencies {
     implementation(project(":feature_bars_auth_impl"))
     implementation(project(":feature_bars_impl"))
     implementation(project(":feature_bars_sdk_impl"))
+    implementation(project(":feature_bars_study_impl"))
     implementation(project(":feature_contributors_impl"))
     implementation(project(":feature_dashboard_impl"))
     implementation(project(":feature_favorite_schedule_impl"))

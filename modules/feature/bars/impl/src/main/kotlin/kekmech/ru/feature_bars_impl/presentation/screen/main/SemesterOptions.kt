@@ -1,10 +1,10 @@
 package kekmech.ru.feature_bars_impl.presentation.screen.main
 
 import androidx.compose.runtime.Immutable
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterInfo
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterSeason
-import io.github.tonykolomeytsev.mpeix.sdk.Semesters
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterInfo
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterSeason
+import kekmech.ru.feature_bars_semester_api.domain.model.Semesters
 
 private const val MAX_AVAILABLE_SEMESTERS = 3
 private const val UPCOMING_MARKER = "предстоящ"

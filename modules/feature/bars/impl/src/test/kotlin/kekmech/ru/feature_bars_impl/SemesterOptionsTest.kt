@@ -1,9 +1,5 @@
 package kekmech.ru.feature_bars_impl
 
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterInfo
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterSeason
-import io.github.tonykolomeytsev.mpeix.sdk.Semesters
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -13,6 +9,10 @@ import kekmech.ru.feature_bars_impl.presentation.screen.main.SemesterLabel
 import kekmech.ru.feature_bars_impl.presentation.screen.main.SemesterOption
 import kekmech.ru.feature_bars_impl.presentation.screen.main.admissionYearOf
 import kekmech.ru.feature_bars_impl.presentation.screen.main.toAvailableOptions
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterInfo
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterSeason
+import kekmech.ru.feature_bars_semester_api.domain.model.Semesters
 
 internal class SemesterOptionsTest : StringSpec({
 

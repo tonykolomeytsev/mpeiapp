@@ -8,7 +8,6 @@ import kekmech.ru.feature_bars_impl.data.network.StudyService
 import kekmech.ru.feature_bars_impl.data.repository.CurriculumUploadHistory
 import kekmech.ru.feature_bars_impl.navigation.BarsNavEntries
 import kekmech.ru.feature_bars_impl.presentation.screen.attendance.BarsAttendanceViewModel
-import kekmech.ru.feature_bars_impl.presentation.screen.details.BarsDetailsViewModel
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsActor
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsStoreFactory
 import kekmech.ru.feature_bars_impl.sync.BarsSyncInitializer
@@ -28,12 +27,11 @@ val FeatureBarsModule = module {
     factoryOf(::BarsActor)
     singleOf(::BarsStoreFactory)
     viewModelOf(::BarsAttendanceViewModel)
-    viewModelOf(::BarsDetailsViewModel)
 
     factoryOf(::BarsNavEntries) bindIntoList NavEntries::class
 
     factoryOf(::BarsSyncScheduler)
-    factory { SyncBarsUseCase(get(), get(), get()) }
+    factory { SyncBarsUseCase(get(), get(), get(), get()) }
     factory { BarsSyncInitializer(inject(), get(), get()) } bindIntoList AppLifecycleObserver::class
 
     factory { get<Retrofit.Builder>().buildApi<StudyService>() }

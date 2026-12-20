@@ -2,13 +2,13 @@ package kekmech.ru.feature_bars_impl.presentation.screen.main.elm
 
 import androidx.compose.runtime.Immutable
 import io.github.tonykolomeytsev.mpeix.sdk.Attendance
-import io.github.tonykolomeytsev.mpeix.sdk.Discipline
-import io.github.tonykolomeytsev.mpeix.sdk.DisciplineId
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfileId
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
 import kekmech.ru.feature_bars_impl.presentation.compose.olderOf
 import kekmech.ru.feature_bars_impl.presentation.screen.main.SemesterOption
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.ShowingFromCacheReason
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
+import kekmech.ru.feature_bars_study_api.domain.model.Discipline
+import kekmech.ru.feature_bars_study_api.domain.model.DisciplineId
 import kekmech.ru.lib_elm.Resource
 import kotlin.time.Instant
 
@@ -71,7 +71,7 @@ internal sealed interface BarsEvent {
             data object Login : Click
             data object Profile : Click
             data class Semester(val semesterId: SemesterId) : Click
-            data class Discipline(val discipline: io.github.tonykolomeytsev.mpeix.sdk.Discipline) : Click
+            data class Discipline(val discipline: kekmech.ru.feature_bars_study_api.domain.model.Discipline) : Click
             data object Attendance : Click
             data object ReloadDisciplines : Click
         }

@@ -31,7 +31,7 @@ import io.github.tonykolomeytsev.mpeix.sdk.Attendance
 import kekmech.ru.feature_bars_impl.presentation.compose.StackPart
 import kekmech.ru.feature_bars_impl.presentation.compose.StackedBar
 import kekmech.ru.feature_bars_impl.presentation.compose.formatPercent
-import kekmech.ru.feature_bars_impl.presentation.compose.highlight
+import kekmech.ru.feature_bars_ui.highlight
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kekmech.ru.res_strings.R.string as Strings
 

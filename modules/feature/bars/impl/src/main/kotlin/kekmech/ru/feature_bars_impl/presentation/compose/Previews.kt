@@ -1,11 +1,11 @@
 package kekmech.ru.feature_bars_impl.presentation.compose
 
-import io.github.tonykolomeytsev.mpeix.sdk.Assessment
-import io.github.tonykolomeytsev.mpeix.sdk.ControlPoint
-import io.github.tonykolomeytsev.mpeix.sdk.Discipline
-import io.github.tonykolomeytsev.mpeix.sdk.DisciplineId
-import io.github.tonykolomeytsev.mpeix.sdk.Grade
-import io.github.tonykolomeytsev.mpeix.sdk.Mark
+import kekmech.ru.feature_bars_study_api.domain.model.Assessment
+import kekmech.ru.feature_bars_study_api.domain.model.ControlPoint
+import kekmech.ru.feature_bars_study_api.domain.model.Discipline
+import kekmech.ru.feature_bars_study_api.domain.model.DisciplineId
+import kekmech.ru.feature_bars_study_api.domain.model.Grade
+import kekmech.ru.feature_bars_study_api.domain.model.Mark
 
 /** [marks] are the control points in order, null is a point without a mark yet. */
 internal fun previewDiscipline(

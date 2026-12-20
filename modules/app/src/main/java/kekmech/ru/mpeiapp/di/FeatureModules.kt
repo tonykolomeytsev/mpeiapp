@@ -5,6 +5,7 @@ import kekmech.ru.feature_app_update_impl.di.FeatureForceUpdateModule
 import kekmech.ru.feature_bars_auth_impl.di.FeatureBarsAuthModule
 import kekmech.ru.feature_bars_impl.di.FeatureBarsModule
 import kekmech.ru.feature_bars_sdk_impl.di.FeatureBarsSdkModule
+import kekmech.ru.feature_bars_study_impl.di.FeatureBarsStudyModule
 import kekmech.ru.feature_contributors_impl.di.FeatureContributorsModule
 import kekmech.ru.feature_dashboard_impl.di.FeatureDashboardModule
 import kekmech.ru.feature_favorite_schedule_impl.di.FeatureFavoriteScheduleModule
@@ -20,6 +21,7 @@ internal val FeatureModules = arrayOf(
     FeatureBarsAuthModule,
     FeatureBarsModule,
     FeatureBarsSdkModule,
+    FeatureBarsStudyModule,
     FeatureDashboardModule,
     FeatureForceUpdateModule,
     FeatureMapModule,

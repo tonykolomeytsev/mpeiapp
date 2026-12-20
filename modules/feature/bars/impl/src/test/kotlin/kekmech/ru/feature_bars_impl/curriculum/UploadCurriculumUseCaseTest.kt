@@ -1,38 +1,6 @@
-@file:OptIn(MpeixSdkImplementation::class)
-
 package kekmech.ru.feature_bars_impl.curriculum
 
 import android.content.SharedPreferences
-import io.github.tonykolomeytsev.mpeix.sdk.AcademicPerformance
-import io.github.tonykolomeytsev.mpeix.sdk.AccountId
-import io.github.tonykolomeytsev.mpeix.sdk.Assessment
-import io.github.tonykolomeytsev.mpeix.sdk.BarsAttendanceService
-import io.github.tonykolomeytsev.mpeix.sdk.BarsAuthService
-import io.github.tonykolomeytsev.mpeix.sdk.BarsProfileService
-import io.github.tonykolomeytsev.mpeix.sdk.BarsService
-import io.github.tonykolomeytsev.mpeix.sdk.BarsStudyService
-import io.github.tonykolomeytsev.mpeix.sdk.Completeness
-import io.github.tonykolomeytsev.mpeix.sdk.ControlPoint
-import io.github.tonykolomeytsev.mpeix.sdk.ControlWeek
-import io.github.tonykolomeytsev.mpeix.sdk.DiagnosticsService
-import io.github.tonykolomeytsev.mpeix.sdk.Discipline
-import io.github.tonykolomeytsev.mpeix.sdk.DisciplineId
-import io.github.tonykolomeytsev.mpeix.sdk.Grade
-import io.github.tonykolomeytsev.mpeix.sdk.Mark
-import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdk
-import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdkImplementation
-import io.github.tonykolomeytsev.mpeix.sdk.PreviousAttempt
-import io.github.tonykolomeytsev.mpeix.sdk.ProfileId
-import io.github.tonykolomeytsev.mpeix.sdk.RefreshResult as SdkRefreshResult
-import io.github.tonykolomeytsev.mpeix.sdk.RefreshState as SdkRefreshState
-import io.github.tonykolomeytsev.mpeix.sdk.Resource
-import io.github.tonykolomeytsev.mpeix.sdk.Semester
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterInfo
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterSeason
-import io.github.tonykolomeytsev.mpeix.sdk.Semesters
-import io.github.tonykolomeytsev.mpeix.sdk.SiteDate
-import io.github.tonykolomeytsev.mpeix.sdk.SubaccountId
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.booleans.shouldBeFalse
@@ -59,7 +27,23 @@ import kekmech.ru.feature_bars_impl.data.model.CurriculumReportDto
 import kekmech.ru.feature_bars_impl.data.model.CurriculumSeasonDto
 import kekmech.ru.feature_bars_impl.data.network.StudyService
 import kekmech.ru.feature_bars_impl.data.repository.CurriculumUploadHistory
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterInfo
+import kekmech.ru.feature_bars_semester_api.domain.model.SemesterSeason
+import kekmech.ru.feature_bars_semester_api.domain.model.Semesters
+import kekmech.ru.feature_bars_study_api.data.repository.BarsStudyRepository
+import kekmech.ru.feature_bars_study_api.domain.model.AcademicPerformance
+import kekmech.ru.feature_bars_study_api.domain.model.Assessment
+import kekmech.ru.feature_bars_study_api.domain.model.ControlPoint
+import kekmech.ru.feature_bars_study_api.domain.model.ControlWeek
+import kekmech.ru.feature_bars_study_api.domain.model.Discipline
+import kekmech.ru.feature_bars_study_api.domain.model.DisciplineId
+import kekmech.ru.feature_bars_study_api.domain.model.Grade
+import kekmech.ru.feature_bars_study_api.domain.model.Mark
+import kekmech.ru.feature_bars_study_api.domain.model.PreviousAttempt
+import kekmech.ru.feature_bars_study_api.domain.model.SemesterCurriculum
 import kekmech.ru.lib_cached_data.CachedData
+import kekmech.ru.lib_cached_data.DataCompleteness
 import kekmech.ru.lib_cached_data.RefreshResult
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -69,6 +53,7 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.HttpException
 import retrofit2.Response
 import java.io.IOException
+import java.time.LocalDate
 
 internal class UploadCurriculumUseCaseTest : StringSpec({
 
@@ -125,7 +110,7 @@ internal class UploadCurriculumUseCaseTest : StringSpec({
     }
 
     "A partially parsed semester isn't uploaded: the backend would take it for the whole one" {
-        val env = Env(signedIn("a", "a1"), completeness = Completeness.Partial)
+        val env = Env(signedIn("a", "a1"), completeness = DataCompleteness.Partial)
 
         env.upload().shouldBeTrue()
 
@@ -190,7 +175,8 @@ internal class UploadCurriculumUseCaseTest : StringSpec({
 
     private companion object {
 
-        fun profile(account: String, subaccount: String) = ProfileId(AccountId(account), SubaccountId(subaccount))
+        fun profile(account: String, subaccount: String) =
+            BarsProfileId(BarsAccountId(account), BarsSubaccountId(subaccount))
 
         fun signedIn(id: String, vararg subaccounts: String) = account(id, BarsAccountStatus.SignedIn, *subaccounts)
 
@@ -213,7 +199,7 @@ private class Env(
     vararg accounts: BarsAccount,
     var disciplines: List<Discipline> = listOf(language(), practice()),
     season: SemesterSeason? = SemesterSeason.Spring,
-    completeness: Completeness = Completeness.Complete,
+    completeness: DataCompleteness = DataCompleteness.Complete,
     profileGroup: String? = "С-12м-25",
     subaccountGroup: String? = null,
 ) {
@@ -221,17 +207,19 @@ private class Env(
         account.copy(subaccounts = account.subaccounts.map { it.copy(group = subaccountGroup) })
     }
     private val info = SemesterInfo(SemesterId("27"), "2025/2026, Весенний семестр", "2025/2026", season)
-    val study = FakeStudy {
-        Resource(AcademicPerformance(listOf(info), Semester(info, disciplines)), null, SdkRefreshState.Idle, completeness)
+    val study = FakeStudyRepository {
+        CachedData.Loaded(
+            value = AcademicPerformance(listOf(info), SemesterCurriculum(info, disciplines)),
+            completeness = completeness,
+        )
     }
     val service = FakeStudyService()
     private val preferences = MemoryPreferences()
-    private val sdk = FakeSdk(study)
     private val authRepository = FakeAuthRepository(this.accounts)
     private val profileRepository = FakeProfileRepository(profileGroup)
 
     suspend fun upload(): Boolean = UploadCurriculumUseCase(
-        sdk = sdk,
+        studyRepository = study,
         authRepository = authRepository,
         resolveProfileToOpen = FakeResolveProfileToOpenUseCase(authRepository),
         profileRepository = profileRepository,
@@ -245,13 +233,13 @@ private fun language() = discipline(
     teacher = "Чеботарева О.А.",
     assessment = Assessment.GradedCredit("зачёт с оценкой"),
     credits = 2,
-    deadline = SiteDate(2026, 6, 7),
+    deadline = LocalDate.of(2026, 6, 7),
     controlPoints = listOf(
-        ControlPoint(1, "КМ-1. Тест", 25.0, 3, SiteDate(2026, 3, 6), SiteDate(2026, 3, 6), mark("3 (06.03.26)")),
+        ControlPoint(1, "КМ-1. Тест", 25.0, 3, LocalDate.of(2026, 3, 6), LocalDate.of(2026, 3, 6), mark("3 (06.03.26)")),
     ),
     controlWeeks = listOf(ControlWeek(1, 8, mark("4,00"))),
     attestation = mark("5 (Д, 19.01.26)").copy(
-        previousAttempts = listOf(PreviousAttempt("Пересдана: 2 (12.01.26)", Grade.Numeric(2.0), SiteDate(2026, 1, 12))),
+        previousAttempts = listOf(PreviousAttempt("Пересдана: 2 (12.01.26)", Grade.Numeric(2.0), LocalDate.of(2026, 1, 12))),
     ),
     finalGrade = mark("5"),
     isDebt = true,
@@ -272,7 +260,7 @@ private fun discipline(
     title: String = name,
     assessment: Assessment = Assessment.Credit("зачёт"),
     credits: Int? = 3,
-    deadline: SiteDate? = null,
+    deadline: LocalDate? = null,
     controlPoints: List<ControlPoint> = emptyList(),
     controlWeeks: List<ControlWeek> = emptyList(),
     attestation: Mark? = null,
@@ -336,30 +324,31 @@ private class FakeProfileRepository(private val group: String?) : BarsProfileRep
         error("BARS must not be requested")
 }
 
-private class FakeSdk(study: FakeStudy) : MpeixSdk {
-    override val bars: BarsService = object : BarsService {
-        override val auth: BarsAuthService get() = error("not used")
-        override val profile: BarsProfileService get() = error("not used")
-        override val study: BarsStudyService = study
-        override val attendance: BarsAttendanceService get() = error("not used")
-    }
-    override val diagnostics: DiagnosticsService get() = error("not used")
-}
-
 /** Reads only: any refresh would be a request to BARS */
-private class FakeStudy(private val grades: () -> Resource<AcademicPerformance>) : BarsStudyService {
-    val read = mutableListOf<ProfileId>()
+private class FakeStudyRepository(
+    private val grades: () -> CachedData<AcademicPerformance, BarsError>,
+) : BarsStudyRepository {
+    val read = mutableListOf<BarsProfileId>()
 
-    override fun semesters(id: ProfileId): Flow<Resource<Semesters>> = error("not used")
+    override fun observeSemesters(profileId: BarsProfileId): Flow<CachedData<Semesters, BarsError>> =
+        error("not used")
 
-    override fun academicPerformance(id: ProfileId): Flow<Resource<AcademicPerformance>> {
-        read += id
+    override fun observeAcademicPerformance(
+        profileId: BarsProfileId,
+    ): Flow<CachedData<AcademicPerformance, BarsError>> {
+        read += profileId
         return flowOf(grades())
     }
 
-    override fun semester(id: ProfileId, semesterId: SemesterId?): Flow<Resource<Semester>> = error("not cached")
-    override suspend fun refresh(id: ProfileId, semesterId: SemesterId?): SdkRefreshResult =
-        error("BARS must not be requested")
+    override fun observeSemester(
+        profileId: BarsProfileId,
+        semesterId: SemesterId?,
+    ): Flow<CachedData<SemesterCurriculum, BarsError>> = error("not cached")
+
+    override suspend fun refresh(
+        profileId: BarsProfileId,
+        semesterId: SemesterId?,
+    ): RefreshResult<BarsError> = error("BARS must not be requested")
 }
 
 private class FakeStudyService : StudyService {

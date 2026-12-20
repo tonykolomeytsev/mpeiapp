@@ -1,7 +1,5 @@
 package kekmech.ru.feature_bars_impl.curriculum
 
-import io.github.tonykolomeytsev.mpeix.sdk.Completeness
-import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdk
 import kekmech.ru.feature_bars_auth_api.data.repository.BarsAuthRepository
 import kekmech.ru.feature_bars_auth_api.data.repository.BarsProfileRepository
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsAccount
@@ -10,7 +8,8 @@ import kekmech.ru.feature_bars_auth_api.domain.usecase.ResolveProfileToOpenUseCa
 import kekmech.ru.feature_bars_impl.data.model.CurriculumReportDto
 import kekmech.ru.feature_bars_impl.data.network.StudyService
 import kekmech.ru.feature_bars_impl.data.repository.CurriculumUploadHistory
-import kekmech.ru.feature_bars_impl.data.sdk.toSdkProfileId
+import kekmech.ru.feature_bars_study_api.data.repository.BarsStudyRepository
+import kekmech.ru.lib_cached_data.CachedData
 import kekmech.ru.lib_cached_data.valueOrNull
 import kotlinx.coroutines.flow.first
 import retrofit2.HttpException
@@ -27,7 +26,7 @@ import java.io.IOException
  * A report that is the same as the last uploaded one isn't uploaded again, see [CurriculumUploadHistory].
  */
 internal class UploadCurriculumUseCase(
-    private val sdk: MpeixSdk,
+    private val studyRepository: BarsStudyRepository,
     private val authRepository: BarsAuthRepository,
     private val resolveProfileToOpen: ResolveProfileToOpenUseCase,
     private val profileRepository: BarsProfileRepository,
@@ -50,10 +49,10 @@ internal class UploadCurriculumUseCase(
     }
 
     private suspend fun reportOf(account: BarsAccount, id: BarsProfileId): CurriculumReportDto? {
-        val grades = sdk.bars.study.academicPerformance(id.toSdkProfileId()).first()
+        val grades = studyRepository.observeAcademicPerformance(id).first()
         // Some disciplines may be missing: the backend would take the rest for the whole semester
-        if (grades.completeness != Completeness.Complete) return null
-        val semester = grades.value?.current ?: return null
+        if (grades !is CachedData.Loaded || grades.isPartial) return null
+        val semester = grades.value.current
         // The profile comes from the same page as the semester
         val group = profileRepository.observeProfile(id).first().valueOrNull?.group
             ?: account.subaccounts.firstOrNull { it.id == id.subaccountId }?.group
