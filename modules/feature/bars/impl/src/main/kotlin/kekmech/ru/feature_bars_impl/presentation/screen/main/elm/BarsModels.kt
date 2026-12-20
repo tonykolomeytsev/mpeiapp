@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import io.github.tonykolomeytsev.mpeix.sdk.Attendance
 import io.github.tonykolomeytsev.mpeix.sdk.Discipline
 import io.github.tonykolomeytsev.mpeix.sdk.DisciplineId
-import io.github.tonykolomeytsev.mpeix.sdk.ProfileId
+import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfileId
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
 import kekmech.ru.feature_bars_impl.presentation.compose.olderOf
 import kekmech.ru.feature_bars_impl.presentation.screen.main.SemesterOption
@@ -16,7 +16,7 @@ import kotlin.time.Instant
 
 @Immutable
 internal data class BarsState(
-    val currentProfileId: ProfileId? = null,
+    val currentProfileId: BarsProfileId? = null,
     val profile: Resource<BarsProfile> = Resource.Loading,
     val isLoginRequired: Boolean = false,
     val showingFromCacheReasons: Set<ShowingFromCacheReason> = emptySet(),
@@ -50,7 +50,7 @@ internal data class SemesterAttendance(
 )
 
 internal sealed interface AuthStatus {
-    data class LoggedIn(val profileId: ProfileId) : AuthStatus
+    data class LoggedIn(val profileId: BarsProfileId) : AuthStatus
     data object LoginRequired : AuthStatus
 }
 
@@ -84,45 +84,45 @@ internal sealed interface BarsEvent {
     sealed interface Internal : BarsEvent {
         data class SubscribeAuthStatusSuccess(val authStatus: AuthStatus) : Internal
         data class CheckAuthStatusFailure(val throwable: Throwable) : Internal
-        data class ObserveProfileSuccess(val profileId: ProfileId, val profile: BarsProfile) : Internal
+        data class ObserveProfileSuccess(val profileId: BarsProfileId, val profile: BarsProfile) : Internal
         data class ObserveSemestersSuccess(
-            val profileId: ProfileId,
+            val profileId: BarsProfileId,
             val semesters: List<SemesterOption>,
             val defaultSemesterId: SemesterId,
         ) : Internal
-        data class ObserveSemestersFailure(val profileId: ProfileId, val throwable: Throwable) : Internal
+        data class ObserveSemestersFailure(val profileId: BarsProfileId, val throwable: Throwable) : Internal
         data class CacheReasonsChanged(
-            val profileId: ProfileId,
+            val profileId: BarsProfileId,
             val requestedSemesterId: SemesterId?,
             val reasons: Set<ShowingFromCacheReason>,
         ) : Internal
         data class ObserveSemesterLoading(
-            val profileId: ProfileId,
+            val profileId: BarsProfileId,
             val requestedSemesterId: SemesterId?,
         ) : Internal
         data class ObserveSemesterSuccess(
-            val profileId: ProfileId,
+            val profileId: BarsProfileId,
             val requestedSemesterId: SemesterId?,
             val semesterId: SemesterId,
             val disciplines: List<Discipline>,
             val updatedAt: Instant?,
         ) : Internal
         data class ObserveSemesterFailure(
-            val profileId: ProfileId,
+            val profileId: BarsProfileId,
             val requestedSemesterId: SemesterId?,
             val throwable: Throwable,
         ) : Internal
         data class ObserveAttendanceLoading(
-            val profileId: ProfileId,
+            val profileId: BarsProfileId,
             val requestedSemesterId: SemesterId?,
         ) : Internal
         data class ObserveAttendanceSuccess(
-            val profileId: ProfileId,
+            val profileId: BarsProfileId,
             val requestedSemesterId: SemesterId?,
             val attendance: SemesterAttendance,
         ) : Internal
         data class ObserveAttendanceFailure(
-            val profileId: ProfileId,
+            val profileId: BarsProfileId,
             val requestedSemesterId: SemesterId?,
             val throwable: Throwable,
         ) : Internal
@@ -134,11 +134,11 @@ internal sealed interface BarsComposeCommand {
     data object SubscribeAuthStatus : BarsComposeCommand
     data object OpenAppSettings : BarsComposeCommand
     data object OpenAccounts : BarsComposeCommand
-    data class ObserveProfile(val profileId: ProfileId) : BarsComposeCommand
-    data class ObserveSemesters(val profileId: ProfileId) : BarsComposeCommand
-    data class ObserveSemester(val profileId: ProfileId, val semesterId: SemesterId?) : BarsComposeCommand
-    data class ObserveAttendance(val profileId: ProfileId, val semesterId: SemesterId?) : BarsComposeCommand
-    data class ObserveCacheReasons(val profileId: ProfileId, val semesterId: SemesterId?) : BarsComposeCommand
+    data class ObserveProfile(val profileId: BarsProfileId) : BarsComposeCommand
+    data class ObserveSemesters(val profileId: BarsProfileId) : BarsComposeCommand
+    data class ObserveSemester(val profileId: BarsProfileId, val semesterId: SemesterId?) : BarsComposeCommand
+    data class ObserveAttendance(val profileId: BarsProfileId, val semesterId: SemesterId?) : BarsComposeCommand
+    data class ObserveCacheReasons(val profileId: BarsProfileId, val semesterId: SemesterId?) : BarsComposeCommand
     data class Refresh(val semesterId: SemesterId?) : BarsComposeCommand
     data class RefreshSemester(val semesterId: SemesterId?) : BarsComposeCommand
     data class OpenDetails(val disciplineId: DisciplineId, val semesterId: SemesterId) : BarsComposeCommand

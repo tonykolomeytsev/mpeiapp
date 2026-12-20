@@ -8,8 +8,9 @@ import io.github.tonykolomeytsev.mpeix.sdk.DisciplineAttendance
 import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdk
 import io.github.tonykolomeytsev.mpeix.sdk.RefreshState
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
-import kekmech.ru.feature_bars_impl.data.repository.BarsProfileIdRepository
+import kekmech.ru.feature_bars_auth_api.data.repository.BarsAuthRepository
 import kekmech.ru.feature_bars_impl.data.sdk.SdkErrorException
+import kekmech.ru.feature_bars_impl.data.sdk.toSdkProfileId
 import kekmech.ru.feature_bars_impl.navigation.BarsAttendanceScreenKey
 import kekmech.ru.feature_bars_impl.presentation.compose.olderOf
 import kekmech.ru.lib_elm.Resource
@@ -46,18 +47,19 @@ internal data class BarsAttendanceState(
 internal class BarsAttendanceViewModel(
     key: BarsAttendanceScreenKey,
     private val sdk: MpeixSdk,
-    private val barsProfileIdRepository: BarsProfileIdRepository,
+    private val authRepository: BarsAuthRepository,
 ) : ViewModel() {
 
     private val semesterId = SemesterId(key.semesterId)
     private val isRefreshing = MutableStateFlow(false)
 
-    val state: StateFlow<BarsAttendanceState> = barsProfileIdRepository.currentProfileId
+    val state: StateFlow<BarsAttendanceState> = authRepository.observeCurrentProfileId()
         .filterNotNull()
         .flatMapLatest { id ->
+            val sdkId = id.toSdkProfileId()
             combine(
-                sdk.bars.attendance.summary(id, semesterId),
-                sdk.bars.attendance.absences(id, semesterId),
+                sdk.bars.attendance.summary(sdkId, semesterId),
+                sdk.bars.attendance.absences(sdkId, semesterId),
                 isRefreshing,
             ) { summary, absences, isRefreshing ->
                 BarsAttendanceState(
@@ -72,7 +74,7 @@ internal class BarsAttendanceViewModel(
 
     /** Concurrent refreshes of the same page share one request in the SDK. */
     fun refresh() {
-        val id = barsProfileIdRepository.currentProfileId.value ?: return
+        val id = authRepository.getCurrentProfileId()?.toSdkProfileId() ?: return
         viewModelScope.launch {
             isRefreshing.value = true
             coroutineScope {
@@ -84,12 +86,12 @@ internal class BarsAttendanceViewModel(
     }
 
     fun reloadDisciplines() {
-        val id = barsProfileIdRepository.currentProfileId.value ?: return
+        val id = authRepository.getCurrentProfileId()?.toSdkProfileId() ?: return
         viewModelScope.launch { sdk.bars.attendance.refreshSummary(id, semesterId) }
     }
 
     fun reloadAbsences() {
-        val id = barsProfileIdRepository.currentProfileId.value ?: return
+        val id = authRepository.getCurrentProfileId()?.toSdkProfileId() ?: return
         viewModelScope.launch { sdk.bars.attendance.refreshAbsences(id, semesterId) }
     }
 

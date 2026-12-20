@@ -20,6 +20,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import io.github.tonykolomeytsev.mpeix.sdk.DiagnosticId
 import io.github.tonykolomeytsev.mpeix.sdk.SdkError
+import kekmech.ru.feature_bars_error_api.domain.model.BarsError
+import kekmech.ru.feature_bars_error_api.domain.model.BarsException
 import kekmech.ru.feature_bars_impl.data.sdk.SdkErrorException
 import kekmech.ru.ui_kit_buttons.button.Button
 import kekmech.ru.ui_kit_buttons.button.ButtonPalette
@@ -27,8 +29,18 @@ import kekmech.ru.ui_kit_states.ErrorState
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kekmech.ru.res_strings.R.string as Strings
 
-internal fun Throwable.mandatoryQuestionnairesError(): SdkError.MandatoryQuestionnaires? =
-    (this as? SdkErrorException)?.error as? SdkError.MandatoryQuestionnaires
+internal fun Throwable.mandatoryQuestionnairesError(): BarsError.MandatoryQuestionnaires? =
+    when (this) {
+        is BarsException -> error as? BarsError.MandatoryQuestionnaires
+        is SdkErrorException -> (error as? SdkError.MandatoryQuestionnaires)?.let {
+            BarsError.MandatoryQuestionnaires(
+                diagnosticId = it.diagnosticId.value,
+                url = it.url,
+                message = it.message,
+            )
+        }
+        else -> null
+    }
 
 /**
  * Error state for BARS screens: shows an actionable prompt with a browser link for
@@ -60,7 +72,7 @@ internal fun BarsErrorState(
 
 @Composable
 private fun MandatoryQuestionnairesErrorState(
-    error: SdkError.MandatoryQuestionnaires,
+    error: BarsError.MandatoryQuestionnaires,
     onOpenUrl: (String) -> Unit,
     onReloadClick: () -> Unit,
     modifier: Modifier = Modifier,

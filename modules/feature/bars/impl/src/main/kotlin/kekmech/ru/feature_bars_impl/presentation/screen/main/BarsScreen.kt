@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import io.github.tonykolomeytsev.mpeix.sdk.Discipline
 import kekmech.ru.feature_bars_impl.presentation.compose.BarsErrorState
 import kekmech.ru.feature_bars_impl.presentation.compose.UpdatedAtCaption
-import kekmech.ru.feature_bars_impl.presentation.openUrlSafely
+import kekmech.ru.feature_bars_ui.openUrlSafely
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.AttendanceBlock
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.AttendanceBlockShimmer
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.AttendanceErrorBanner

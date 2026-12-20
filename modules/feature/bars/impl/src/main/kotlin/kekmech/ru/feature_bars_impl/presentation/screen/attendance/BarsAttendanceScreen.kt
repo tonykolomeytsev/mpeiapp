@@ -50,7 +50,7 @@ import kekmech.ru.feature_bars_impl.presentation.compose.StackedBar
 import kekmech.ru.feature_bars_impl.presentation.compose.UpdatedAtCaption
 import kekmech.ru.feature_bars_impl.presentation.compose.formatPercent
 import kekmech.ru.feature_bars_impl.presentation.compose.mandatoryQuestionnairesError
-import kekmech.ru.feature_bars_impl.presentation.openUrlSafely
+import kekmech.ru.feature_bars_ui.openUrlSafely
 import kekmech.ru.lib_elm.Resource
 import kekmech.ru.ui_kit_lists.SectionHeader
 import kekmech.ru.ui_kit_states.EmptyState

@@ -1,6 +1,6 @@
 package kekmech.ru.feature_bars_impl.presentation.screen.main.elm
 
-import io.github.tonykolomeytsev.mpeix.sdk.ProfileId
+import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfileId
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Internal
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsEvent.Ui
@@ -284,6 +284,6 @@ internal class BarsReducer :
         }
     }
 
-    private fun Result.isCurrentTarget(profileId: ProfileId, requestedSemesterId: SemesterId?): Boolean =
+    private fun Result.isCurrentTarget(profileId: BarsProfileId, requestedSemesterId: SemesterId?): Boolean =
         profileId == state.currentProfileId && requestedSemesterId == state.selectedSemesterId
 }

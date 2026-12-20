@@ -1,11 +1,11 @@
 package kekmech.ru.feature_bars_impl
 
-import io.github.tonykolomeytsev.mpeix.sdk.AccountId
 import io.github.tonykolomeytsev.mpeix.sdk.Attendance
-import io.github.tonykolomeytsev.mpeix.sdk.ProfileId
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterId
 import io.github.tonykolomeytsev.mpeix.sdk.SemesterSeason
-import io.github.tonykolomeytsev.mpeix.sdk.SubaccountId
+import kekmech.ru.feature_bars_auth_api.domain.model.BarsAccountId
+import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfileId
+import kekmech.ru.feature_bars_auth_api.domain.model.BarsSubaccountId
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -214,8 +214,8 @@ internal class BarsReducerTest : StringSpec({
     }
 })
 
-private val ProfileA = ProfileId(AccountId("a"), SubaccountId("a1"))
-private val ProfileB = ProfileId(AccountId("b"), SubaccountId("b1"))
+private val ProfileA = BarsProfileId(BarsAccountId("a"), BarsSubaccountId("a1"))
+private val ProfileB = BarsProfileId(BarsAccountId("b"), BarsSubaccountId("b1"))
 private val DefaultSemester = SemesterId("27")
 private val PrevSemester1 = SemesterId("26")
 private val PrevSemester2 = SemesterId("25")
