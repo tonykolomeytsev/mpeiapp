@@ -1,0 +1,33 @@
+plugins {
+    alias(mpeix.plugins.feature.impl.compose)
+    alias(libs.plugins.kotlin.parcelize)
+}
+
+dependencies {
+    testImplementation(libs.kotest.assertions)
+    testImplementation(libs.kotest.runner)
+
+    implementation(libs.compose.activity)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons)
+
+    implementation(libs.koin.android)
+    implementation(libs.koin.core)
+    implementation(libs.koin.compose)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.timber)
+    implementation(libs.androidx.navigation3.runtime)
+
+    implementation(project(":ext_koin"))
+    implementation(project(":lib_navigation"))
+    implementation(project(":feature_bars_auth_api"))
+    implementation(project(":feature_bars_ui"))
+
+    implementation(project(":ui_theme"))
+    implementation(project(":ui_kit_topappbar"))
+    implementation(project(":ui_kit_buttons"))
+    implementation(project(":ui_kit_dialogs"))
+    implementation(project(":ui_kit_lists"))
+
+    implementation(project(":res_strings"))
+}
