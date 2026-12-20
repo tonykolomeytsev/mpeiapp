@@ -15,8 +15,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEach
 import io.github.tonykolomeytsev.mpeix.sdk.Discipline
@@ -24,9 +25,13 @@ import kekmech.ru.ext_kotlin.capitalizeSafe
 import kekmech.ru.feature_bars_impl.presentation.compose.MarkItem
 import kekmech.ru.feature_bars_impl.presentation.compose.PreviewDisciplines
 import kekmech.ru.feature_bars_impl.presentation.compose.numeric
+import kekmech.ru.feature_bars_impl.presentation.compose.previewDiscipline
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kotlin.math.roundToInt
 import kekmech.ru.res_strings.R.string as Strings
+
+private const val PASSING_FINAL_GRADE = 3
+private const val PASSED_TEXT_ALPHA = 0.85f
 
 @Composable
 internal fun DisciplineItem(
@@ -35,6 +40,19 @@ internal fun DisciplineItem(
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(12.dp)
+    val finalMark = discipline.finalGrade?.numeric
+    val roundedFinalMark = finalMark?.roundToInt()
+    val isPassed = roundedFinalMark != null && roundedFinalMark >= PASSING_FINAL_GRADE
+    val titleColor = if (isPassed) {
+        MpeixTheme.palette.onSurface.copy(alpha = PASSED_TEXT_ALPHA)
+    } else {
+        MpeixTheme.palette.onSurface
+    }
+    val subtitleColor = if (isPassed) {
+        MpeixTheme.palette.onSurfaceVariant.copy(alpha = PASSED_TEXT_ALPHA)
+    } else {
+        MpeixTheme.palette.onSurfaceVariant
+    }
     Column(
         modifier = modifier
             .clip(shape)
@@ -51,8 +69,9 @@ internal fun DisciplineItem(
     ) {
         Text(
             text = discipline.name,
-            color = MpeixTheme.palette.onSurface,
+            color = titleColor,
             style = MpeixTheme.typography.bodyLarge,
+            textDecoration = if (isPassed) TextDecoration.LineThrough else null,
         )
         val personAndType = remember(discipline) {
             listOfNotNull(
@@ -61,20 +80,19 @@ internal fun DisciplineItem(
             )
                 .joinToString(" • ")
         }
-        val finalMark = discipline.finalGrade?.numeric
         val marks =
             remember(discipline) { discipline.controlPoints.mapNotNull { it.mark?.numeric } }
         Text(
             text = personAndType,
-            color = MpeixTheme.palette.onSurfaceVariant,
+            color = subtitleColor,
             style = MpeixTheme.typography.bodyMedium,
             modifier = Modifier.padding(top = 4.dp, bottom = 6.dp),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        if (finalMark != null) {
+        if (finalMark != null && roundedFinalMark != null) {
             MarkItem(
-                text = "Итог: ${finalMark.roundToInt()}",
+                text = "Итог: $roundedFinalMark",
                 mark = finalMark,
             )
         } else if (marks.isNotEmpty()) {
@@ -109,15 +127,27 @@ private fun NoMarksItem() {
     )
 }
 
-@Preview
+private val PreviewPassedWithThree = previewDiscipline(
+    name = "Электротехника",
+    teacher = "Иванов И.И.",
+    assessment = "экзамен",
+    finalGrade = 3.0,
+    3.0,
+    3.0,
+)
+
+@PreviewLightDark
 @Composable
 private fun DisciplineItemPreview() {
     MpeixTheme {
         Column(
-            modifier = Modifier.padding(8.dp),
+            modifier = Modifier
+                .background(MpeixTheme.palette.surface)
+                .padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             PreviewDisciplines.fastForEach { DisciplineItem(it, onClick = {}) }
+            DisciplineItem(discipline = PreviewPassedWithThree, onClick = {})
         }
     }
 }
