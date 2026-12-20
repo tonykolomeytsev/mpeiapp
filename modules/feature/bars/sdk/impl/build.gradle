@@ -1,0 +1,26 @@
+plugins {
+    alias(mpeix.plugins.feature.impl)
+}
+
+dependencies {
+    testImplementation(libs.kotest.assertions)
+    testImplementation(libs.kotest.runner)
+    testImplementation(libs.kotlinx.coroutines.test)
+
+    implementation(libs.mpeix.sdk.api)
+    if (providers.gradleProperty("mpeix.sdk.real").map { it != "false" }.getOrElse(false) || System.getenv("CI") == "true") {
+        implementation(libs.mpeix.sdk.runtime) // CI only
+    } else {
+        implementation(libs.mpeix.sdk.runtime.stub)
+    }
+
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics)
+    implementation(libs.koin.android)
+    implementation(libs.koin.core)
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.timber)
+
+    implementation(project(":lib_app_info"))
+    implementation(project(":feature_bars_auth_api"))
+}
