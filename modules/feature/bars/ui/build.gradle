@@ -3,8 +3,17 @@ plugins {
 }
 
 dependencies {
+    testImplementation(libs.kotest.assertions)
+    testImplementation(libs.kotest.runner)
+
     implementation(libs.compose.material3)
+    implementation(libs.compose.material.icons)
     implementation(libs.timber)
 
+    implementation(project(":feature_bars_error_api"))
+
     implementation(project(":ui_theme"))
+    implementation(project(":ui_kit_buttons"))
+    implementation(project(":ui_kit_states"))
+    implementation(project(":res_strings"))
 }
