@@ -67,7 +67,7 @@ internal fun ProfileTopBar(
                 .clickable(enabled = !isLoading, onClick = onProfileClick)
                 .padding(
                     start = ContentPadding,
-                    end = 20.dp,
+                    end = 16.dp,
                     top = ContentPadding,
                     bottom = ContentPadding
                 ),
@@ -85,7 +85,7 @@ internal fun ProfileTopBar(
                 Column {
                     Text(
                         text = displayName,
-                        style = MpeixTheme.typography.titleLarge,
+                        style = MpeixTheme.typography.titleMedium,
                         color = MpeixTheme.palette.onSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -105,7 +105,7 @@ internal fun ProfileTopBar(
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .padding(start = 12.dp)
+                .padding(start = 4.dp)
                 .size(AvatarSize + ContentPadding * 2)
                 .floating(CircleShape)
                 .clickable(onClick = onSettingsClick),
@@ -155,6 +155,21 @@ private fun ProfileTopBarPreviewFilled() {
         Box(Modifier.background(MpeixTheme.palette.surface)) {
             ProfileTopBar(
                 name = "Антон Коломейцев",
+                group = "С-12-16",
+                onProfileClick = { /* no-op */ },
+                onSettingsClick = { /* no-op */ },
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun ProfileTopBarPreviewFilledLongName() {
+    MpeixTheme {
+        Box(Modifier.background(MpeixTheme.palette.surface)) {
+            ProfileTopBar(
+                name = "Анна-Мария Санкт-Петербургская",
                 group = "С-12-16",
                 onProfileClick = { /* no-op */ },
                 onSettingsClick = { /* no-op */ },
