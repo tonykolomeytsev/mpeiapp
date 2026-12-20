@@ -1,6 +1,6 @@
 package kekmech.ru.feature_bars_impl
 
-import io.github.tonykolomeytsev.mpeix.sdk.Attendance
+import kekmech.ru.feature_bars_attendance_api.domain.model.Attendance
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsAccountId
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfileId
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsSubaccountId
@@ -26,7 +26,7 @@ import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsReducer
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsState
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.SemesterAttendance
 import kekmech.ru.lib_elm.Resource
-import kotlin.time.Instant
+import java.time.Instant
 
 internal class BarsReducerTest : StringSpec({
     val reducer = BarsReducer()

@@ -27,10 +27,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import io.github.tonykolomeytsev.mpeix.sdk.Attendance
-import kekmech.ru.feature_bars_impl.presentation.compose.StackPart
-import kekmech.ru.feature_bars_impl.presentation.compose.StackedBar
-import kekmech.ru.feature_bars_impl.presentation.compose.formatPercent
+import kekmech.ru.feature_bars_attendance_api.domain.model.Attendance
+import kekmech.ru.feature_bars_ui.StackPart
+import kekmech.ru.feature_bars_ui.StackedBar
+import kekmech.ru.feature_bars_ui.formatPercent
 import kekmech.ru.feature_bars_ui.highlight
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kekmech.ru.res_strings.R.string as Strings
@@ -49,7 +49,7 @@ internal data class AttendanceBriefUi(
 internal fun Attendance.toBrief(): AttendanceBriefUi =
     AttendanceBriefUi(
         total = lessons,
-        totalAbsence = excused + unexcused,
+        totalAbsence = totalMissed,
         excusedAbsence = excused,
     )
 

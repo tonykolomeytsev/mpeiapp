@@ -2,6 +2,7 @@ package kekmech.ru.mpeiapp.di
 
 import kekmech.ru.feature_app_settings_impl.di.FeatureAppSettingsModule
 import kekmech.ru.feature_app_update_impl.di.FeatureForceUpdateModule
+import kekmech.ru.feature_bars_attendance_impl.di.FeatureBarsAttendanceModule
 import kekmech.ru.feature_bars_auth_impl.di.FeatureBarsAuthModule
 import kekmech.ru.feature_bars_impl.di.FeatureBarsModule
 import kekmech.ru.feature_bars_sdk_impl.di.FeatureBarsSdkModule
@@ -18,6 +19,7 @@ import kekmech.ru.feature_search_impl.di.FeatureSearchFeatureModule
 
 internal val FeatureModules = arrayOf(
     FeatureAppSettingsModule,
+    FeatureBarsAttendanceModule,
     FeatureBarsAuthModule,
     FeatureBarsModule,
     FeatureBarsSdkModule,

@@ -4,10 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import io.github.tonykolomeytsev.mpeix.sdk.Attendance
-import io.github.tonykolomeytsev.mpeix.sdk.DiagnosticId
-import io.github.tonykolomeytsev.mpeix.sdk.SdkError
-import kekmech.ru.feature_bars_impl.data.sdk.SdkErrorException
+import kekmech.ru.feature_bars_attendance_api.domain.model.Attendance
+import kekmech.ru.feature_bars_error_api.domain.model.BarsError
+import kekmech.ru.feature_bars_error_api.domain.model.BarsException
 import kekmech.ru.feature_bars_impl.presentation.compose.PreviewDisciplines
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.ShowingFromCacheReason
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsProfile
@@ -18,7 +17,7 @@ import kekmech.ru.feature_bars_semester_api.domain.model.SemesterSeason
 import kekmech.ru.lib_elm.Resource
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kotlinx.coroutines.flow.emptyFlow
-import kotlin.time.Instant
+import java.time.Instant
 
 // Previews of the BarsComposeScreen states, the screen itself is in BarsScreen.kt
 
@@ -74,7 +73,7 @@ private fun BarsScreenAttendanceErrorPreview() = BarsScreenPreview(
         disciplines = Resource.Data(PreviewDisciplines),
         loadedSemesterId = PreviewDefaultSemesterId,
         disciplinesUpdatedAt = PreviewUpdatedAt,
-        attendance = Resource.Error(SdkErrorException(SdkError.NoConnection(DiagnosticId("preview")))),
+        attendance = Resource.Error(BarsException(BarsError.NoConnection("preview"))),
     )
 )
 

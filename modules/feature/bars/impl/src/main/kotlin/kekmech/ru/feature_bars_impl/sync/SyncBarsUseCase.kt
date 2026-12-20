@@ -1,13 +1,9 @@
 package kekmech.ru.feature_bars_impl.sync
 
-import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdk
-import io.github.tonykolomeytsev.mpeix.sdk.RefreshResult as SdkRefreshResult
-import io.github.tonykolomeytsev.mpeix.sdk.SdkError
+import kekmech.ru.feature_bars_attendance_api.data.repository.BarsAttendanceRepository
 import kekmech.ru.feature_bars_auth_api.data.repository.BarsAuthRepository
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfileId
 import kekmech.ru.feature_bars_auth_api.domain.usecase.ResolveProfileToOpenUseCase
-import kekmech.ru.feature_bars_impl.data.sdk.toSdkProfileId
-import kekmech.ru.feature_bars_impl.data.sdk.toSdkSemesterId
 import kekmech.ru.feature_bars_study_api.data.repository.BarsStudyRepository
 import kekmech.ru.lib_cached_data.RefreshResult
 import kekmech.ru.lib_cached_data.updatedAtOrNull
@@ -26,9 +22,9 @@ import java.time.Instant
  * Expired and signed out accounts are skipped: there is no session to send.
  */
 internal class SyncBarsUseCase(
-    private val sdk: MpeixSdk,
     private val authRepository: BarsAuthRepository,
     private val studyRepository: BarsStudyRepository,
+    private val attendanceRepository: BarsAttendanceRepository,
     private val resolveProfileToOpen: ResolveProfileToOpenUseCase,
     private val now: () -> Instant = { Instant.now() },
 ) {
@@ -54,19 +50,9 @@ internal class SyncBarsUseCase(
         // After the refresh: the grades may have brought a new semester
         val semesterId = studyRepository.observeAcademicPerformance(id).first().valueOrNull?.current?.info?.id
             ?: return true
-        val attendance = sdk.bars.attendance.refreshSummary(id.toSdkProfileId(), semesterId.toSdkSemesterId())
-        return attendance !is SdkRefreshResult.Failed || !attendance.error.mayPass()
+        val attendance = attendanceRepository.refreshSummary(id, semesterId)
+        return attendance !is RefreshResult.Failed || !attendance.error.isTransient
     }
-
-    /** The session is over, the site changed, or mandatory questionnaires block access: retrying now won't help */
-    private fun SdkError.mayPass(): Boolean =
-        when (this) {
-            is SdkError.NoConnection,
-            is SdkError.Timeout,
-            is SdkError.SiteUnavailable -> true
-
-            else -> false
-        }
 
     private companion object {
 

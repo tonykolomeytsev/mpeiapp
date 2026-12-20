@@ -7,7 +7,6 @@ import kekmech.ru.feature_bars_impl.curriculum.UploadCurriculumUseCase
 import kekmech.ru.feature_bars_impl.data.network.StudyService
 import kekmech.ru.feature_bars_impl.data.repository.CurriculumUploadHistory
 import kekmech.ru.feature_bars_impl.navigation.BarsNavEntries
-import kekmech.ru.feature_bars_impl.presentation.screen.attendance.BarsAttendanceViewModel
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsActor
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsStoreFactory
 import kekmech.ru.feature_bars_impl.sync.BarsSyncInitializer
@@ -19,14 +18,12 @@ import kekmech.ru.lib_navigation.NavEntries
 import kekmech.ru.lib_network.buildApi
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import retrofit2.Retrofit
 
 val FeatureBarsModule = module {
     factoryOf(::BarsActor)
     singleOf(::BarsStoreFactory)
-    viewModelOf(::BarsAttendanceViewModel)
 
     factoryOf(::BarsNavEntries) bindIntoList NavEntries::class
 

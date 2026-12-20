@@ -1,30 +1,13 @@
-@file:OptIn(MpeixSdkImplementation::class)
-
 package kekmech.ru.feature_bars_impl
 
-import io.github.tonykolomeytsev.mpeix.sdk.Absence
-import io.github.tonykolomeytsev.mpeix.sdk.AccountId
-import io.github.tonykolomeytsev.mpeix.sdk.AttendanceSummary
-import io.github.tonykolomeytsev.mpeix.sdk.BarsAttendanceService
-import io.github.tonykolomeytsev.mpeix.sdk.BarsAuthService
-import io.github.tonykolomeytsev.mpeix.sdk.BarsProfileService
-import io.github.tonykolomeytsev.mpeix.sdk.BarsService
-import io.github.tonykolomeytsev.mpeix.sdk.BarsStudyService
-import io.github.tonykolomeytsev.mpeix.sdk.DiagnosticId
-import io.github.tonykolomeytsev.mpeix.sdk.DiagnosticsService
-import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdk
-import io.github.tonykolomeytsev.mpeix.sdk.MpeixSdkImplementation
-import io.github.tonykolomeytsev.mpeix.sdk.ProfileId
-import io.github.tonykolomeytsev.mpeix.sdk.RefreshResult as SdkRefreshResult
-import io.github.tonykolomeytsev.mpeix.sdk.Resource
-import io.github.tonykolomeytsev.mpeix.sdk.SdkError
-import io.github.tonykolomeytsev.mpeix.sdk.SemesterId as SdkSemesterId
-import io.github.tonykolomeytsev.mpeix.sdk.SubaccountId
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import kekmech.ru.feature_bars_attendance_api.data.repository.BarsAttendanceRepository
+import kekmech.ru.feature_bars_attendance_api.domain.model.Absence
+import kekmech.ru.feature_bars_attendance_api.domain.model.AttendanceSummary
 import kekmech.ru.feature_bars_auth_api.data.repository.BarsAuthRepository
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsAccount
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsAccountId
@@ -64,7 +47,7 @@ internal class SyncBarsUseCaseTest : StringSpec({
         env.sync().shouldBeTrue()
 
         env.study.refreshed shouldContainExactly listOf(domainProfile("a", "a2"))
-        env.sdk.attendance.refreshed shouldContainExactly listOf(sdkProfile("a", "a2") to SdkSemesterId("27"))
+        env.attendance.refreshed shouldContainExactly listOf(domainProfile("a", "a2") to SemesterId("27"))
     }
 
     "The current profile is refreshed with its own subaccount" {
@@ -84,7 +67,7 @@ internal class SyncBarsUseCaseTest : StringSpec({
         env.sync().shouldBeTrue()
 
         env.study.refreshed.shouldBeEmpty()
-        env.sdk.attendance.refreshed.shouldBeEmpty()
+        env.attendance.refreshed.shouldBeEmpty()
     }
 
     "Refreshed 4 hours ago: refreshed again" {
@@ -100,17 +83,17 @@ internal class SyncBarsUseCaseTest : StringSpec({
             account("a", BarsAccountStatus.SignedIn, "a1"),
             account("b", BarsAccountStatus.SignedIn, "b1"),
         )
-        env.study.results[domainProfile("a", "a1")] = RefreshResult.Failed(BarsError.NoConnection("TEST-0001"))
+        env.study.results[domainProfile("a", "a1")] = RefreshResult.Failed(BarsError.NoConnection(DiagnosticId))
 
         env.sync().shouldBeFalse()
 
         env.study.refreshed shouldContainExactly listOf(domainProfile("a", "a1"), domainProfile("b", "b1"))
-        env.sdk.attendance.refreshed shouldContainExactly listOf(sdkProfile("b", "b1") to SdkSemesterId("27"))
+        env.attendance.refreshed shouldContainExactly listOf(domainProfile("b", "b1") to SemesterId("27"))
     }
 
     "Attendance timed out: try again later" {
         val env = Env(account("a", BarsAccountStatus.SignedIn, "a1"))
-        env.sdk.attendance.result = SdkRefreshResult.Failed(SdkError.Timeout(Diagnostic))
+        env.attendance.result = RefreshResult.Failed(BarsError.Timeout(DiagnosticId))
 
         env.sync().shouldBeFalse()
     }
@@ -118,18 +101,18 @@ internal class SyncBarsUseCaseTest : StringSpec({
     "The session expired during the refresh: no attendance request, and no retry" {
         val env = Env(account("a", BarsAccountStatus.SignedIn, "a1"))
         env.study.results[domainProfile("a", "a1")] =
-            RefreshResult.Failed(BarsError.SessionExpired("TEST-0001"))
+            RefreshResult.Failed(BarsError.SessionExpired(DiagnosticId))
 
         env.sync().shouldBeTrue()
 
-        env.sdk.attendance.refreshed.shouldBeEmpty()
+        env.attendance.refreshed.shouldBeEmpty()
     }
 
     "Mandatory questionnaires block study refresh: no attendance request, and no retry" {
         val env = Env(account("a", BarsAccountStatus.SignedIn, "a1"))
         env.study.results[domainProfile("a", "a1")] = RefreshResult.Failed(
             BarsError.MandatoryQuestionnaires(
-                diagnosticId = "TEST-0001",
+                diagnosticId = DiagnosticId,
                 url = "https://bars.mpei.ru/bars_web/US_Q/QuestionnaireAnswer/ListQuestionnaireAnswer",
                 message = "Для продолжения работы в БАРС необходимо заполнить обязательные анкеты.",
             )
@@ -137,14 +120,14 @@ internal class SyncBarsUseCaseTest : StringSpec({
 
         env.sync().shouldBeTrue()
 
-        env.sdk.attendance.refreshed.shouldBeEmpty()
+        env.attendance.refreshed.shouldBeEmpty()
     }
 
     "Mandatory questionnaires block attendance refresh: no retry" {
         val env = Env(account("a", BarsAccountStatus.SignedIn, "a1"))
-        env.sdk.attendance.result = SdkRefreshResult.Failed(
-            SdkError.MandatoryQuestionnaires(
-                diagnosticId = Diagnostic,
+        env.attendance.result = RefreshResult.Failed(
+            BarsError.MandatoryQuestionnaires(
+                diagnosticId = DiagnosticId,
                 url = "https://bars.mpei.ru/bars_web/US_Q/QuestionnaireAnswer/ListQuestionnaireAnswer",
                 message = null,
             )
@@ -159,20 +142,17 @@ internal class SyncBarsUseCaseTest : StringSpec({
 
         env.sync().shouldBeTrue()
 
-        env.sdk.attendance.refreshed shouldContainExactly listOf(sdkProfile("a", "a1") to SdkSemesterId("28"))
+        env.attendance.refreshed shouldContainExactly listOf(domainProfile("a", "a1") to SemesterId("28"))
     }
 }) {
 
     private companion object {
 
         val Now: Instant = Instant.parse("2026-11-20T12:00:00Z")
-        val Diagnostic = DiagnosticId("TEST-0001")
+        const val DiagnosticId = "TEST-0001"
 
         fun domainProfile(account: String, subaccount: String) =
             BarsProfileId(BarsAccountId(account), BarsSubaccountId(subaccount))
-
-        fun sdkProfile(account: String, subaccount: String) =
-            ProfileId(AccountId(account), SubaccountId(subaccount))
 
         fun account(id: String, status: BarsAccountStatus, vararg subaccounts: String) = BarsAccount(
             id = BarsAccountId(id),
@@ -192,13 +172,13 @@ internal class SyncBarsUseCaseTest : StringSpec({
         updatedAt: Instant? = null,
     ) {
         val study = FakeBarsStudyRepository(updatedAt)
-        val sdk = FakeSdk()
+        val attendance = FakeBarsAttendanceRepository()
         private val authRepository = FakeBarsAuthRepository(accounts.toList(), current)
 
         suspend fun sync(): Boolean = SyncBarsUseCase(
-            sdk = sdk,
             authRepository = authRepository,
             studyRepository = study,
+            attendanceRepository = attendance,
             resolveProfileToOpen = FakeResolveProfileToOpenUseCase(authRepository),
             now = { Now },
         )()
@@ -245,7 +225,7 @@ private class FakeBarsAuthRepository(
     override fun clearCurrentProfile() = error("not used")
     override fun startLogin(): BarsLoginSession = error("not used")
     override fun resumeLogin(accountId: BarsAccountId): BarsLoginSession = error("not used")
-    override suspend fun removeAccount(accountId: BarsAccountId) = error("not used")
+    override suspend fun removeAccount(accountId: BarsAccountId) = Unit
 }
 
 private class FakeBarsStudyRepository(private val updatedAt: Instant?) : BarsStudyRepository {
@@ -283,31 +263,30 @@ private class FakeBarsStudyRepository(private val updatedAt: Instant?) : BarsStu
         grades.getOrPut(id) { MutableStateFlow(grades(SemesterId("27"), updatedAt)) }
 }
 
-private class FakeSdk : MpeixSdk {
-    val attendance = FakeAttendance()
+private class FakeBarsAttendanceRepository : BarsAttendanceRepository {
+    val refreshed = mutableListOf<Pair<BarsProfileId, SemesterId?>>()
+    var result: RefreshResult<BarsError> = RefreshResult.Updated
 
-    override val bars: BarsService = object : BarsService {
-        override val auth: BarsAuthService get() = error("not used")
-        override val profile: BarsProfileService get() = error("not used")
-        override val study: BarsStudyService get() = error("not used")
-        override val attendance: BarsAttendanceService = this@FakeSdk.attendance
-    }
-    override val diagnostics: DiagnosticsService get() = error("not used")
-}
+    override fun observeSummary(
+        profileId: BarsProfileId,
+        semesterId: SemesterId?,
+    ): Flow<CachedData<AttendanceSummary, BarsError>> = error("not used")
 
-private class FakeAttendance : BarsAttendanceService {
-    val refreshed = mutableListOf<Pair<ProfileId, SdkSemesterId?>>()
-    var result: SdkRefreshResult = SdkRefreshResult.Updated
-
-    override suspend fun refreshSummary(id: ProfileId, semesterId: SdkSemesterId?): SdkRefreshResult {
-        refreshed += id to semesterId
+    override suspend fun refreshSummary(
+        profileId: BarsProfileId,
+        semesterId: SemesterId?,
+    ): RefreshResult<BarsError> {
+        refreshed += profileId to semesterId
         return result
     }
 
-    override fun summary(id: ProfileId, semesterId: SdkSemesterId?): Flow<Resource<AttendanceSummary>> =
-        error("not used")
-    override fun absences(id: ProfileId, semesterId: SdkSemesterId?): Flow<Resource<List<Absence>>> =
-        error("not used")
-    override suspend fun refreshAbsences(id: ProfileId, semesterId: SdkSemesterId?): SdkRefreshResult =
-        error("not used")
+    override fun observeAbsences(
+        profileId: BarsProfileId,
+        semesterId: SemesterId?,
+    ): Flow<CachedData<List<Absence>, BarsError>> = error("not used")
+
+    override suspend fun refreshAbsences(
+        profileId: BarsProfileId,
+        semesterId: SemesterId?,
+    ): RefreshResult<BarsError> = error("not used")
 }

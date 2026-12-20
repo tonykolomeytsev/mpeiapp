@@ -1,16 +1,16 @@
 package kekmech.ru.feature_bars_impl.presentation.screen.main.elm
 
 import androidx.compose.runtime.Immutable
-import io.github.tonykolomeytsev.mpeix.sdk.Attendance
+import kekmech.ru.feature_bars_attendance_api.domain.model.Attendance
 import kekmech.ru.feature_bars_auth_api.domain.model.BarsProfileId
-import kekmech.ru.feature_bars_impl.presentation.compose.olderOf
 import kekmech.ru.feature_bars_impl.presentation.screen.main.SemesterOption
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.ShowingFromCacheReason
 import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
 import kekmech.ru.feature_bars_study_api.domain.model.Discipline
 import kekmech.ru.feature_bars_study_api.domain.model.DisciplineId
+import kekmech.ru.feature_bars_ui.olderOf
 import kekmech.ru.lib_elm.Resource
-import kotlin.time.Instant
+import java.time.Instant
 
 // region: STATE
 

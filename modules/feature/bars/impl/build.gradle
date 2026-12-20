@@ -34,6 +34,7 @@ dependencies {
     implementation(project(":lib_feature_toggles"))
     implementation(project(":lib_network"))
     implementation(project(":feature_app_settings_api"))
+    implementation(project(":feature_bars_attendance_api"))
     implementation(project(":feature_bars_auth_api"))
     implementation(project(":feature_bars_study_api"))
     implementation(project(":feature_bars_ui"))

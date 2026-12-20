@@ -21,10 +21,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import io.github.tonykolomeytsev.mpeix.sdk.AccountId
-import io.github.tonykolomeytsev.mpeix.sdk.DiagnosticId
-import io.github.tonykolomeytsev.mpeix.sdk.SdkError
-import kekmech.ru.feature_bars_impl.data.sdk.SdkErrorException
+import kekmech.ru.feature_bars_error_api.domain.model.BarsError
+import kekmech.ru.feature_bars_error_api.domain.model.BarsException
 import kekmech.ru.feature_bars_impl.presentation.screen.main.compose.icon.CloudOff
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kekmech.ru.res_strings.R.string as Strings
@@ -103,32 +101,34 @@ internal fun AttendanceErrorBanner(
 }
 
 private fun Throwable.toAttendanceErrorContent(): AttendanceErrorContent =
-    when (val error = (this as? SdkErrorException)?.error) {
-        is SdkError.NoConnection,
-        is SdkError.Timeout,
-        is SdkError.SiteUnavailable -> AttendanceErrorContent(
+    when (val error = (this as? BarsException)?.error) {
+        is BarsError.NoConnection,
+        is BarsError.Timeout,
+        is BarsError.ServiceUnavailable -> AttendanceErrorContent(
             reasonRes = Strings.bars_showing_from_cache_network,
         )
 
-        is SdkError.SessionExpired,
-        is SdkError.SignedOut -> AttendanceErrorContent(
+        is BarsError.SessionExpired,
+        is BarsError.SignedOut -> AttendanceErrorContent(
             reasonRes = Strings.bars_showing_from_cache_logged_out,
             actionRes = Strings.bars_showing_from_cache_login,
             isSessionExpired = true,
         )
 
-        is SdkError.MandatoryQuestionnaires -> AttendanceErrorContent(
+        is BarsError.MandatoryQuestionnaires -> AttendanceErrorContent(
             reasonRes = Strings.bars_showing_from_cache_mandatory_questionnaires,
             actionRes = Strings.bars_showing_from_cache_open,
             questionnairesUrl = error.url,
         )
 
-        else -> AttendanceErrorContent(
+        is BarsError.FormatChanged,
+        is BarsError.Unexpected,
+        null -> AttendanceErrorContent(
             reasonRes = Strings.bars_showing_from_cache_processing_failed,
         )
     }
 
-private val PreviewDiagnosticId = DiagnosticId("preview")
+private const val PreviewDiagnosticId = "preview"
 
 @PreviewLightDark
 @Composable
@@ -141,18 +141,18 @@ private fun AttendanceErrorBannerPreview() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             AttendanceErrorBanner(
-                throwable = SdkErrorException(SdkError.NoConnection(PreviewDiagnosticId)),
+                throwable = BarsException(BarsError.NoConnection(PreviewDiagnosticId)),
                 onLoginClick = {},
                 onOpenQuestionnairesClick = {},
             )
             AttendanceErrorBanner(
-                throwable = SdkErrorException(SdkError.SessionExpired(PreviewDiagnosticId, AccountId("1"))),
+                throwable = BarsException(BarsError.SessionExpired(PreviewDiagnosticId)),
                 onLoginClick = {},
                 onOpenQuestionnairesClick = {},
             )
             AttendanceErrorBanner(
-                throwable = SdkErrorException(
-                    SdkError.MandatoryQuestionnaires(
+                throwable = BarsException(
+                    BarsError.MandatoryQuestionnaires(
                         diagnosticId = PreviewDiagnosticId,
                         url = "https://bars.mpei.ru/bars_web/US_Q/QuestionnaireAnswer/ListQuestionnaireAnswer",
                         message = null,
