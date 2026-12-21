@@ -6,12 +6,12 @@ import kekmech.ru.feature_bars_impl.curriculum.UploadCurriculumFeatureToggle
 import kekmech.ru.feature_bars_impl.curriculum.UploadCurriculumUseCase
 import kekmech.ru.feature_bars_impl.data.network.StudyService
 import kekmech.ru.feature_bars_impl.data.repository.CurriculumUploadHistory
+import kekmech.ru.feature_bars_impl.domain.usecase.SyncBarsUseCase
 import kekmech.ru.feature_bars_impl.navigation.BarsNavEntries
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsActor
 import kekmech.ru.feature_bars_impl.presentation.screen.main.elm.BarsStoreFactory
 import kekmech.ru.feature_bars_impl.sync.BarsSyncInitializer
 import kekmech.ru.feature_bars_impl.sync.BarsSyncScheduler
-import kekmech.ru.feature_bars_impl.sync.SyncBarsUseCase
 import kekmech.ru.lib_app_lifecycle.AppLifecycleObserver
 import kekmech.ru.lib_feature_toggles.RemoteVariable
 import kekmech.ru.lib_navigation.NavEntries

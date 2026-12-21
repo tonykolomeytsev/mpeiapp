@@ -1,4 +1,4 @@
-package kekmech.ru.feature_bars_impl.sync
+package kekmech.ru.feature_bars_impl.domain.usecase
 
 import kekmech.ru.feature_bars_attendance_api.data.repository.BarsAttendanceRepository
 import kekmech.ru.feature_bars_auth_api.data.repository.BarsAuthRepository

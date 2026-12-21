@@ -18,7 +18,7 @@ import kekmech.ru.feature_bars_auth_api.domain.model.BarsSubaccountId
 import kekmech.ru.feature_bars_auth_api.domain.session.BarsLoginSession
 import kekmech.ru.feature_bars_auth_api.domain.usecase.ResolveProfileToOpenUseCase
 import kekmech.ru.feature_bars_error_api.domain.model.BarsError
-import kekmech.ru.feature_bars_impl.sync.SyncBarsUseCase
+import kekmech.ru.feature_bars_impl.domain.usecase.SyncBarsUseCase
 import kekmech.ru.feature_bars_semester_api.domain.model.SemesterId
 import kekmech.ru.feature_bars_semester_api.domain.model.SemesterInfo
 import kekmech.ru.feature_bars_semester_api.domain.model.Semesters
