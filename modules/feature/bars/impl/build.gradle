@@ -1,6 +1,5 @@
 plugins {
     alias(mpeix.plugins.feature.impl.compose)
-    alias(libs.plugins.kotlin.parcelize)
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -12,12 +11,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons)
 
-    // Temporary until Steps 4-5 migrate Attendance out of :feature_bars_impl
-    implementation(libs.mpeix.sdk.api)
-
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
-    implementation(libs.koin.android)
     implementation(libs.koin.core)
     implementation(libs.koin.compose)
     implementation(libs.kotlinx.coroutines.core)
@@ -25,11 +20,9 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.squareup.retrofit)
     implementation(libs.vivid.elmslie.core)
-    implementation(libs.timber)
 
     implementation(libs.androidx.navigation3.runtime)
     implementation(project(":ext_koin"))
-    implementation(project(":lib_app_info"))
     implementation(project(":lib_app_lifecycle"))
     implementation(project(":lib_feature_toggles"))
     implementation(project(":lib_network"))
@@ -46,9 +39,7 @@ dependencies {
 
     implementation(project(":ui_theme"))
     implementation(project(":ui_shimmer"))
-    implementation(project(":ui_kit_topappbar"))
     implementation(project(":ui_kit_buttons"))
-    implementation(project(":ui_kit_dialogs"))
     implementation(project(":ui_kit_lists"))
     implementation(project(":ui_kit_states"))
 
