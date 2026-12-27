@@ -1,17 +1,23 @@
 package kekmech.ru.ui_kit_topappbar.topappbar
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import kekmech.ru.ui_theme.theme.MpeixTheme
 
+@Immutable
 public sealed class TopAppBarPalette {
 
-    internal abstract val background: Color @Composable @ReadOnlyComposable get
-    internal abstract val title: Color @Composable @ReadOnlyComposable get
+    internal abstract val container: Color @Composable @ReadOnlyComposable get
+
+    internal abstract val content: Color @Composable @ReadOnlyComposable get
+
+    internal abstract val scrim: Color @Composable @ReadOnlyComposable get
 
     public data object Default : TopAppBarPalette() {
-        override val background: Color @Composable @ReadOnlyComposable get() = MpeixTheme.palette.surface
-        override val title: Color @Composable @ReadOnlyComposable get() = MpeixTheme.palette.onSurface
+        override val container: Color @Composable @ReadOnlyComposable get() = MpeixTheme.palette.floatingContainer
+        override val content: Color @Composable @ReadOnlyComposable get() = MpeixTheme.palette.onSurface
+        override val scrim: Color @Composable @ReadOnlyComposable get() = MpeixTheme.palette.surface.copy(alpha = 0.75f)
     }
 }
