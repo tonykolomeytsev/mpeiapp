@@ -2,6 +2,7 @@ package kekmech.ru.debug_menu.presentation.screens.main
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -37,7 +38,7 @@ import kekmech.ru.ui_kit_dialogs.AlertDialog
 import kekmech.ru.ui_kit_dialogs.AlertDialogState
 import kekmech.ru.ui_kit_dialogs.rememberAlertDialogState
 import kekmech.ru.ui_kit_lists.ListItem
-import kekmech.ru.ui_kit_topappbar.TopAppBar
+import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBar
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -81,7 +82,8 @@ private fun DebugMenuScreen(
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = innerPadding,
         ) {
             item {
                 BackendEnvironmentItem(
