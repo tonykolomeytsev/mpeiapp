@@ -46,8 +46,8 @@ internal fun WhatsNewScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
+                .padding(innerPadding)
                 .adaptiveContentWidth()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

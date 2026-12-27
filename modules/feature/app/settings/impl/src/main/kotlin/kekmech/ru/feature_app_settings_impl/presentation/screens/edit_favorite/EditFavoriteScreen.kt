@@ -93,9 +93,9 @@ internal fun EditFavoriteScreen(
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .padding(innerPadding)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
+                .padding(innerPadding)
                 .adaptiveContentWidth()
                 .padding(horizontal = 16.dp),
         ) {

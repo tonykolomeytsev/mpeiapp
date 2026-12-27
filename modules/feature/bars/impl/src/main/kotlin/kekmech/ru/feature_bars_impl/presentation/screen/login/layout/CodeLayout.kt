@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,7 +46,6 @@ import kekmech.ru.feature_bars_impl.presentation.screen.login.BarsLoginActions
 import kekmech.ru.ui_kit_buttons.button.Button
 import kekmech.ru.ui_kit_buttons.button.ButtonState
 import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBar
-import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBarNavigationIconScope.CloseIconButton
 import kekmech.ru.ui_theme.layout.adaptiveContentWidth
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kotlinx.coroutines.delay
@@ -67,10 +69,15 @@ internal fun CodeLayout(
             )
         },
     ) { innerPadding ->
+        val layoutDirection = LocalLayoutDirection.current
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    end = innerPadding.calculateEndPadding(layoutDirection),
+                    bottom = innerPadding.calculateBottomPadding(),
+                )
                 .consumeWindowInsets(innerPadding)
                 .imePadding(),
         ) {
@@ -80,7 +87,7 @@ internal fun CodeLayout(
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
                     .adaptiveContentWidth()
-                    .padding(top = 8.dp, bottom = 16.dp),
+                    .padding(top = innerPadding.calculateTopPadding() + 8.dp, bottom = 16.dp),
             ) {
                 Text(
                     text = "Введите код",

@@ -27,7 +27,6 @@ import io.github.tonykolomeytsev.mpeix.sdk.SubaccountId
 import kekmech.ru.feature_bars_impl.presentation.screen.login.BarsLoginActions
 import kekmech.ru.ui_kit_lists.ListItem
 import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBar
-import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBarNavigationIconScope.CloseIconButton
 import kekmech.ru.ui_theme.layout.adaptiveContentWidth
 import kekmech.ru.ui_theme.theme.MpeixTheme
 
@@ -53,8 +52,8 @@ internal fun SubaccountsLayout(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
+                .padding(innerPadding)
                 .adaptiveContentWidth()
                 .padding(top = 8.dp, bottom = 16.dp),
         ) {

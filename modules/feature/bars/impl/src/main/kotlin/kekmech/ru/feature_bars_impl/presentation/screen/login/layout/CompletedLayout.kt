@@ -25,7 +25,7 @@ import kekmech.ru.ui_theme.theme.MpeixTheme
 internal fun CompletedLayout() {
     Scaffold(
         // The screen closes by itself in a moment, nothing to navigate to
-        topBar = { TopAppBar(navigationIcon = {}) },
+        topBar = { TopAppBar(showScrim = false) },
     ) { innerPadding ->
         Column(
             Modifier

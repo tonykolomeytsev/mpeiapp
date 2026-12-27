@@ -2,6 +2,8 @@ package kekmech.ru.feature_bars_impl.presentation.screen.login.layout
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -75,10 +78,15 @@ internal fun CredentialsLayout(
         // Back closes the screen on the first step, so there is no cross
         topBar = { TopAppBar(navigationIcon = { BackIconButton(actions::onBack) }) },
     ) { innerPadding ->
+        val layoutDirection = LocalLayoutDirection.current
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    end = innerPadding.calculateEndPadding(layoutDirection),
+                    bottom = innerPadding.calculateBottomPadding(),
+                )
                 .consumeWindowInsets(innerPadding)
                 .imePadding(),
         ) {
@@ -88,7 +96,7 @@ internal fun CredentialsLayout(
                     .weight(1f)
                     .verticalScroll(rememberScrollState())
                     .adaptiveContentWidth()
-                    .padding(top = 8.dp, bottom = 16.dp),
+                    .padding(top = innerPadding.calculateTopPadding() + 8.dp, bottom = 16.dp),
             ) {
                 Text(
                     text = "Вход в БАРС",
