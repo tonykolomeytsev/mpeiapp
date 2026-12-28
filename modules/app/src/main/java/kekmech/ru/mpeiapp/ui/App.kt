@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -26,20 +27,26 @@ import androidx.navigation3.ui.NavDisplay
 import kekmech.ru.lib_navigation.BottomSheetSceneStrategy
 import kekmech.ru.lib_navigation.LocalRouter
 import kekmech.ru.lib_navigation.NavEntries
+import kekmech.ru.lib_navigation.PREDICTIVE_BACK_DURATION_MS
 import kekmech.ru.lib_navigation.PopBackStack
 import kekmech.ru.lib_navigation.Router
 import kekmech.ru.lib_navigation.ScreenKey
+import kekmech.ru.lib_navigation.TabScreenKey
 import kekmech.ru.lib_navigation.bottomTab
+import kekmech.ru.lib_navigation.rememberPredictiveBackScrimNavEntryDecorator
 import kekmech.ru.mpeiapp.ui.main.rememberMainTabsNavEntryDecorator
 import kekmech.ru.ui_theme.theme.MpeixTheme
 
-// Same as the old fragment transactions (anim_in/anim_out)
-private const val TRANSITION_DURATION_MS = 100
+// Telegram Android-style short horizontal shift + alpha for forward and pop transitions
+private const val SCREEN_TRANSITION_DURATION_MS = 220
 
-// Duration of the predictive back animation after the finger is released
-private const val PREDICTIVE_BACK_DURATION_MS = 300
+// Entering/exiting screen shifts by 1/8 of the width (~12.5%)
+private const val SCREEN_SHIFT_DIVIDER = 8
 
-// The revealed screen starts 1/4 of the width away
+// Underlying screen moves subtly in parallax by 1/16 of the width (~6.25%)
+private const val SCREEN_PARALLAX_DIVIDER = 16
+
+// The revealed screen starts 1/4 of the width away during predictive back
 private const val PARALLAX_DIVIDER = 4
 
 /**
@@ -73,12 +80,16 @@ fun App(
                     rememberViewModelStoreNavEntryDecorator(),
                     // Screens pass results to each other through LocalResultEventBus
                     rememberResultEventBusNavEntryDecorator(),
+                    // Placed before MainTabs so the dim scrim covers FloatingNavBar/NavRail too
+                    rememberPredictiveBackScrimNavEntryDecorator(
+                        canDrawScrim = { router.backStack.lastOrNull() !is TabScreenKey },
+                    ),
                     rememberMainTabsNavEntryDecorator(),
                     rememberSystemNavBarScrimNavEntryDecorator(),
                 ),
                 sceneStrategies = listOf(bottomSheetStrategy),
-                transitionSpec = { screenTransition() },
-                popTransitionSpec = { screenTransition() },
+                transitionSpec = { forwardScreenTransition() },
+                popTransitionSpec = { popScreenTransition() },
                 // Swipe edge is ignored: closing screen always slides to the right, whichever edge the gesture starts from
                 predictivePopTransitionSpec = { predictivePopTransition() },
                 entryProvider = entryProvider,
@@ -87,13 +98,29 @@ fun App(
     }
 }
 
-private fun AnimatedContentTransitionScope<Scene<ScreenKey>>.screenTransition(): ContentTransform {
+private fun AnimatedContentTransitionScope<Scene<ScreenKey>>.forwardScreenTransition(): ContentTransform {
     // Switching between tabs is instant, like it was with the bottom navigation view
-    return if (isTabSwitch()) {
-        EnterTransition.None togetherWith ExitTransition.None
-    } else {
-        fadeIn(tween(TRANSITION_DURATION_MS)) togetherWith fadeOut(tween(TRANSITION_DURATION_MS))
-    }
+    if (isTabSwitch()) return EnterTransition.None togetherWith ExitTransition.None
+    val slideSpec = tween<IntOffset>(SCREEN_TRANSITION_DURATION_MS, easing = FastOutSlowInEasing)
+    val fadeSpec = tween<Float>(SCREEN_TRANSITION_DURATION_MS, easing = FastOutSlowInEasing)
+    return ContentTransform(
+        targetContentEnter = slideInHorizontally(slideSpec) { width -> width / SCREEN_SHIFT_DIVIDER } +
+            fadeIn(fadeSpec),
+        initialContentExit = slideOutHorizontally(slideSpec) { width -> -width / SCREEN_PARALLAX_DIVIDER },
+    )
+}
+
+private fun AnimatedContentTransitionScope<Scene<ScreenKey>>.popScreenTransition(): ContentTransform {
+    if (isTabSwitch()) return EnterTransition.None togetherWith ExitTransition.None
+    val slideSpec = tween<IntOffset>(SCREEN_TRANSITION_DURATION_MS, easing = FastOutSlowInEasing)
+    val fadeSpec = tween<Float>(SCREEN_TRANSITION_DURATION_MS, easing = FastOutSlowInEasing)
+    return ContentTransform(
+        targetContentEnter = slideInHorizontally(slideSpec) { width -> -width / SCREEN_PARALLAX_DIVIDER },
+        initialContentExit = slideOutHorizontally(slideSpec) { width -> width / SCREEN_SHIFT_DIVIDER } +
+            fadeOut(fadeSpec),
+        // Closing screen stays on top of the screen it reveals
+        targetContentZIndex = -1f,
+    )
 }
 
 /**
