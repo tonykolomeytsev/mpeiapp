@@ -1,4 +1,4 @@
-package kekmech.ru.lib_navigation
+package kekmech.ru.lib_navigation.decorator
 
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.LinearEasing
@@ -21,6 +21,8 @@ import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import kekmech.ru.lib_navigation.ScreenKey
+import kekmech.ru.lib_navigation.isBottomSheet
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map

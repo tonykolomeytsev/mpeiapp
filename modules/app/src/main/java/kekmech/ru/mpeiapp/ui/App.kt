@@ -27,13 +27,13 @@ import androidx.navigation3.ui.NavDisplay
 import kekmech.ru.lib_navigation.BottomSheetSceneStrategy
 import kekmech.ru.lib_navigation.LocalRouter
 import kekmech.ru.lib_navigation.NavEntries
-import kekmech.ru.lib_navigation.PREDICTIVE_BACK_DURATION_MS
 import kekmech.ru.lib_navigation.PopBackStack
 import kekmech.ru.lib_navigation.Router
 import kekmech.ru.lib_navigation.ScreenKey
 import kekmech.ru.lib_navigation.TabScreenKey
 import kekmech.ru.lib_navigation.bottomTab
-import kekmech.ru.lib_navigation.rememberPredictiveBackScrimNavEntryDecorator
+import kekmech.ru.lib_navigation.decorator.PREDICTIVE_BACK_DURATION_MS
+import kekmech.ru.lib_navigation.decorator.rememberPredictiveBackScrimNavEntryDecorator
 import kekmech.ru.mpeiapp.ui.main.rememberMainTabsNavEntryDecorator
 import kekmech.ru.ui_theme.theme.MpeixTheme
 
