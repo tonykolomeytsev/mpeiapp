@@ -135,26 +135,4 @@ class SwipeBackGestureMathTest : BehaviorSpec({
             }
         }
     }
-
-    Given("Swipe-back cancel animation duration") {
-        When("Cancelled at 0%, 20%, and 100% progress") {
-            val atZero = calculateSwipeBackCancelDurationMs(0f)
-            val atTwenty = calculateSwipeBackCancelDurationMs(0.2f)
-            val atFull = calculateSwipeBackCancelDurationMs(1f)
-            Then("Duration scales smoothly within configured bounds") {
-                atZero shouldBe SWIPE_BACK_CANCEL_MIN_DURATION_MS
-                atTwenty shouldBe 156
-                atFull shouldBe SWIPE_BACK_CANCEL_MAX_DURATION_MS
-            }
-        }
-
-        When("Progress is out of range") {
-            val belowZero = calculateSwipeBackCancelDurationMs(-0.5f)
-            val aboveOne = calculateSwipeBackCancelDurationMs(1.5f)
-            Then("Duration clamps to min and max bounds") {
-                belowZero shouldBe SWIPE_BACK_CANCEL_MIN_DURATION_MS
-                aboveOne shouldBe SWIPE_BACK_CANCEL_MAX_DURATION_MS
-            }
-        }
-    }
 })

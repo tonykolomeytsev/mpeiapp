@@ -51,8 +51,9 @@ private const val SCREEN_SHIFT_DIVIDER = 8
 // Underlying screen moves subtly in parallax by 1/16 of the width (~6.25%)
 private const val SCREEN_PARALLAX_DIVIDER = 16
 
-// The revealed screen starts 1/8 of the width away during predictive back
-private const val PARALLAX_DIVIDER = 8
+// Revealed screen starts 1/8 of the width away during predictive back; deeper than
+// SCREEN_PARALLAX_DIVIDER because the closing screen slides the full width instead of 1/8
+private const val PREDICTIVE_BACK_PARALLAX_DIVIDER = 8
 
 /**
  * Корень приложения: все экраны живут в одном back stack'е [Router].
@@ -152,7 +153,7 @@ private fun AnimatedContentTransitionScope<Scene<ScreenKey>>.predictivePopTransi
     val spec = tween<IntOffset>(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing)
     return ContentTransform(
         // Previous screen moves slightly from behind, like in the system back animation
-        targetContentEnter = slideInHorizontally(spec) { width -> -width / PARALLAX_DIVIDER },
+        targetContentEnter = slideInHorizontally(spec) { width -> -width / PREDICTIVE_BACK_PARALLAX_DIVIDER },
         initialContentExit = slideOutHorizontally(spec) { width -> width },
         // Closing screen stays on top of the screen it reveals
         targetContentZIndex = -1f,

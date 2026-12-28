@@ -8,16 +8,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.node.Ref
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigationevent.NavigationEventTransitionState
@@ -82,19 +81,16 @@ private fun PredictiveBackScrimContainer(
         initial = dispatcher?.transitionState?.value is NavigationEventTransitionState.InProgress,
     )
     val transition = LocalNavAnimatedContentScope.current.transition
-    var isPredictiveReveal by remember {
-        val isEntering = transition.currentState == EnterExitState.PreEnter
-        mutableStateOf(isGestureInProgress && isEntering && canDrawScrim())
-    }
+    val wasPredictiveReveal = remember { Ref<Boolean>() }
     val isEnteringDuringGesture = isGestureInProgress &&
         transition.currentState == EnterExitState.PreEnter &&
         transition.targetState == EnterExitState.Visible
-    LaunchedEffect(isEnteringDuringGesture, transition.currentState, transition.targetState) {
-        when {
-            isEnteringDuringGesture && canDrawScrim() -> isPredictiveReveal = true
-            transition.currentState == transition.targetState -> isPredictiveReveal = false
-        }
+    val isPredictiveReveal = when {
+        isEnteringDuringGesture && canDrawScrim() -> true
+        transition.currentState == transition.targetState -> false
+        else -> wasPredictiveReveal.value == true
     }
+    SideEffect { wasPredictiveReveal.value = isPredictiveReveal }
     val scrimAlpha = transition.animateFloat(
         transitionSpec = { tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing) },
         label = "PredictiveBackScrimAlpha",

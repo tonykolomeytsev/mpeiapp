@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -29,6 +29,8 @@ import androidx.navigationevent.NavigationEventTransitionState
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
+
+private const val SWIPE_BACK_CANCEL_DURATION_MS = 180
 
 /**
  * Wraps navigation content in a stationary container that detects left-to-right horizontal
@@ -68,13 +70,26 @@ public fun SwipeBackContainer(
                     var gestureActive = false
                     try {
                         val outcome = awaitPointerEventScope {
-                            val session = awaitSwipeBackStart(canStart) ?: return@awaitPointerEventScope null
+                            val down = awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Main,
+                            )
+                            if (!canStart()) return@awaitPointerEventScope null
+                            val velocityTracker = VelocityTracker().apply {
+                                addPosition(down.uptimeMillis, down.position)
+                            }
+                            val startChange = awaitSwipeBackLock(down, velocityTracker, canStart)
+                                ?: return@awaitPointerEventScope null
+                            val initialDragOffsetPx =
+                                startChange.position.x - down.position.x - viewConfiguration.touchSlop
+                            currentOnSwipeStart()
                             gestureActive = true
                             trackSwipeBackDrag(
-                                session = session,
+                                startChange = startChange,
+                                initialDragOffsetPx = initialDragOffsetPx,
+                                velocityTracker = velocityTracker,
                                 flingVelocityThresholdPxPerSec = flingVelocityThresholdPxPerSec,
                                 directInput = directInput,
-                                onSwipeStart = { currentOnSwipeStart() },
                             )
                         } ?: continue
 
@@ -100,19 +115,13 @@ private fun canStartSwipeBack(
     return dispatcher.transitionState.value !is NavigationEventTransitionState.InProgress
 }
 
-private suspend fun AwaitPointerEventScope.awaitSwipeBackStart(
+private suspend fun AwaitPointerEventScope.awaitSwipeBackLock(
+    down: PointerInputChange,
+    velocityTracker: VelocityTracker,
     canStart: () -> Boolean,
-): SwipeBackSession? {
-    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Main)
-    if (!canStart()) return null
-
+): PointerInputChange? {
     val touchSlop = viewConfiguration.touchSlop
-    val velocityTracker = VelocityTracker().apply {
-        addPosition(down.uptimeMillis, Offset.Zero)
-    }
-    var totalDx = 0f
-    var totalDy = 0f
-    var session: SwipeBackSession? = null
+    var lockedChange: PointerInputChange? = null
     var resolved = false
 
     while (!resolved) {
@@ -121,80 +130,58 @@ private suspend fun AwaitPointerEventScope.awaitSwipeBackStart(
         if (change == null || !change.pressed || change.isConsumed) {
             resolved = true
         } else {
-            val delta = change.positionChange()
-            totalDx += delta.x
-            totalDy += delta.y
-            velocityTracker.addPosition(change.uptimeMillis, Offset(totalDx, 0f))
-            when (classifyDragSlop(totalDx, totalDy, touchSlop)) {
+            val offset = change.position - down.position
+            velocityTracker.addPosition(change.uptimeMillis, change.position)
+            when (classifyDragSlop(offset.x, offset.y, touchSlop)) {
                 DragSlopDecision.Pending -> Unit
                 DragSlopDecision.Reject -> resolved = true
                 DragSlopDecision.AcceptSwipeBack -> {
                     if (canStart()) {
                         change.consume()
-                        session = SwipeBackSession(
-                            pointerId = down.id,
-                            rawDx = totalDx,
-                            dragOffsetPx = (totalDx - touchSlop).coerceAtLeast(0f),
-                            position = change.position,
-                            velocityTracker = velocityTracker,
-                        )
+                        lockedChange = change
                     }
                     resolved = true
                 }
             }
         }
     }
-    return session
+    return lockedChange
 }
 
 private suspend fun AwaitPointerEventScope.trackSwipeBackDrag(
-    session: SwipeBackSession,
+    startChange: PointerInputChange,
+    initialDragOffsetPx: Float,
+    velocityTracker: VelocityTracker,
     flingVelocityThresholdPxPerSec: Float,
     directInput: DirectNavigationEventInput,
-    onSwipeStart: () -> Unit,
 ): SwipeBackOutcome {
     val widthPx = size.width.toFloat().coerceAtLeast(1f)
-    onSwipeStart()
-    val initialProgress = calculateSwipeBackProgress(session.dragOffsetPx, widthPx)
-    directInput.backStarted(swipeBackNavigationEvent(session.position, initialProgress))
+    var dragOffsetPx = initialDragOffsetPx.coerceIn(0f, widthPx)
+    var lastPosition = startChange.position
+    val initialProgress = calculateSwipeBackProgress(dragOffsetPx, widthPx)
+    directInput.backStarted(swipeBackNavigationEvent(lastPosition, initialProgress))
     if (initialProgress > 0f) {
-        directInput.backProgressed(swipeBackNavigationEvent(session.position, initialProgress))
+        directInput.backProgressed(swipeBackNavigationEvent(lastPosition, initialProgress))
     }
 
-    return awaitSwipeBackRelease(
-        session = session,
-        widthPx = widthPx,
-        flingVelocityThresholdPxPerSec = flingVelocityThresholdPxPerSec,
-        directInput = directInput,
-    )
-}
-
-private suspend fun AwaitPointerEventScope.awaitSwipeBackRelease(
-    session: SwipeBackSession,
-    widthPx: Float,
-    flingVelocityThresholdPxPerSec: Float,
-    directInput: DirectNavigationEventInput,
-): SwipeBackOutcome {
-    var lastPosition = session.position
     var outcome: SwipeBackOutcome? = null
     while (outcome == null) {
         // Initial pass runs before children, cancelling pending press/click states and
         // keeping vertical lists from interfering once swipe-back is active
         val event = awaitPointerEvent(pass = PointerEventPass.Initial)
-        val change = event.changes.firstOrNull { it.id == session.pointerId }
+        val change = event.changes.firstOrNull { it.id == startChange.id }
         when {
             change == null || change.isConsumed -> {
-                val progress = calculateSwipeBackProgress(session.dragOffsetPx, widthPx)
+                val progress = calculateSwipeBackProgress(dragOffsetPx, widthPx)
                 outcome = SwipeBackOutcome.Cancelled(progress, lastPosition)
             }
             !change.pressed -> {
                 change.consume()
                 lastPosition = change.position
-                val progress = calculateSwipeBackProgress(session.dragOffsetPx, widthPx)
-                val velocityX = session.velocityTracker.calculateVelocity().x
+                val progress = calculateSwipeBackProgress(dragOffsetPx, widthPx)
                 val completed = shouldCompleteSwipeBack(
                     progress = progress,
-                    velocityXPxPerSec = velocityX,
+                    velocityXPxPerSec = velocityTracker.calculateVelocity().x,
                     flingVelocityThresholdPxPerSec = flingVelocityThresholdPxPerSec,
                 )
                 outcome = if (completed) {
@@ -204,13 +191,11 @@ private suspend fun AwaitPointerEventScope.awaitSwipeBackRelease(
                 }
             }
             else -> {
-                val dx = change.positionChange().x
-                session.rawDx += dx
-                session.dragOffsetPx = (session.dragOffsetPx + dx).coerceIn(0f, widthPx)
+                dragOffsetPx = (dragOffsetPx + change.positionChange().x).coerceIn(0f, widthPx)
                 lastPosition = change.position
-                session.velocityTracker.addPosition(change.uptimeMillis, Offset(session.rawDx, 0f))
+                velocityTracker.addPosition(change.uptimeMillis, lastPosition)
                 change.consume()
-                val progress = calculateSwipeBackProgress(session.dragOffsetPx, widthPx)
+                val progress = calculateSwipeBackProgress(dragOffsetPx, widthPx)
                 directInput.backProgressed(swipeBackNavigationEvent(lastPosition, progress))
             }
         }
@@ -238,7 +223,7 @@ private suspend fun finishSwipeBack(
                     initialValue = outcome.progress,
                     targetValue = 0f,
                     animationSpec = tween(
-                        durationMillis = calculateSwipeBackCancelDurationMs(outcome.progress),
+                        durationMillis = SWIPE_BACK_CANCEL_DURATION_MS,
                         easing = FastOutSlowInEasing,
                     ),
                 ) { value, _ ->
@@ -268,11 +253,3 @@ private sealed interface SwipeBackOutcome {
     data object Completed : SwipeBackOutcome
     data class Cancelled(val progress: Float, val position: Offset) : SwipeBackOutcome
 }
-
-private class SwipeBackSession(
-    val pointerId: PointerId,
-    var rawDx: Float,
-    var dragOffsetPx: Float,
-    val position: Offset,
-    val velocityTracker: VelocityTracker,
-)
