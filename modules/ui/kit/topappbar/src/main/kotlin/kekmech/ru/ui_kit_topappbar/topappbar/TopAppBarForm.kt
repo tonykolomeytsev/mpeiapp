@@ -21,7 +21,6 @@ public sealed class TopAppBarForm {
     internal abstract val scrolledElevation: Dp @Composable @ReadOnlyComposable get
     internal abstract val horizontalPadding: Dp @Composable @ReadOnlyComposable get
     internal abstract val topPadding: Dp @Composable @ReadOnlyComposable get
-    internal abstract val compactTopPadding: Dp @Composable @ReadOnlyComposable get
     internal abstract val bottomPadding: Dp @Composable @ReadOnlyComposable get
     internal abstract val slotSpacing: Dp @Composable @ReadOnlyComposable get
     internal abstract val titlePillHorizontalPadding: Dp @Composable @ReadOnlyComposable get
@@ -37,7 +36,6 @@ public sealed class TopAppBarForm {
         override val scrolledElevation: Dp @Composable @ReadOnlyComposable get() = 2.dp
         override val horizontalPadding: Dp @Composable @ReadOnlyComposable get() = 8.dp
         override val topPadding: Dp @Composable @ReadOnlyComposable get() = 4.dp
-        override val compactTopPadding: Dp @Composable @ReadOnlyComposable get() = 4.dp
         override val bottomPadding: Dp @Composable @ReadOnlyComposable get() = 12.dp
         override val slotSpacing: Dp @Composable @ReadOnlyComposable get() = 12.dp
         override val titlePillHorizontalPadding: Dp @Composable @ReadOnlyComposable get() = 20.dp

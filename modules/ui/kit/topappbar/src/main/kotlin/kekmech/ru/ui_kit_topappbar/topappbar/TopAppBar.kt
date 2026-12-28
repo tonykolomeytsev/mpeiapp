@@ -35,7 +35,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kekmech.ru.ui_theme.layout.LocalIsCompactHeight
 import kekmech.ru.ui_theme.layout.safeSystemBars
 import kekmech.ru.ui_theme.theme.MpeixTheme
 
@@ -100,7 +99,6 @@ public fun TopAppBar(
     palette: TopAppBarPalette = TopAppBarPalette.Default,
     form: TopAppBarForm = TopAppBarForm.Default,
 ) {
-    val topPadding = if (LocalIsCompactHeight.current) form.compactTopPadding else form.topPadding
     val containerColor = animateColorAsState(
         targetValue = if (isScrolled) palette.scrolledContainer else palette.container,
         animationSpec = ContainerColorAnimationSpec,
@@ -127,7 +125,7 @@ public fun TopAppBar(
                 modifier = Modifier.matchParentSize(),
                 palette = palette,
                 windowInsets = windowInsets,
-                fadeStartOffset = topPadding + form.controlHeight / 2,
+                fadeStartOffset = form.topPadding + form.controlHeight / 2,
             )
         }
         TopAppBarRow(
@@ -138,7 +136,7 @@ public fun TopAppBar(
                 .padding(
                     start = form.horizontalPadding,
                     end = form.horizontalPadding,
-                    top = topPadding,
+                    top = form.topPadding,
                     bottom = form.bottomPadding,
                 ),
         ) {

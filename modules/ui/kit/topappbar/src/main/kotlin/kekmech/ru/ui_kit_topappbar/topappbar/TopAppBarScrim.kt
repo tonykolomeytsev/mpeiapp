@@ -50,16 +50,11 @@ public fun TopAppBarScrim(
     val color = palette.scrim
     Spacer(
         modifier = modifier.drawWithCache {
-            if (size.height <= 0f) {
-                onDrawBehind { /* no-op */ }
-            } else {
-                val maxStartY = (size.height - 1f).coerceAtLeast(0f)
-                val startY = (windowInsets.getTop(this) + fadeStartOffset.toPx())
-                    .coerceIn(0f, maxStartY)
-                val brush = topScrimBrush(color = color, startY = startY)
-                onDrawBehind {
-                    drawRect(brush)
-                }
+            val startY = (windowInsets.getTop(this) + fadeStartOffset.toPx())
+                .coerceAtMost(size.height)
+            val brush = topScrimBrush(color = color, startY = startY)
+            onDrawBehind {
+                drawRect(brush)
             }
         },
     )

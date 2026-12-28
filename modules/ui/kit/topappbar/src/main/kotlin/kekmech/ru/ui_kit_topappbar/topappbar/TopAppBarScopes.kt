@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 
@@ -51,19 +52,12 @@ public class TopAppBarNavigationIconScope internal constructor(
         modifier: Modifier = Modifier,
         onClick: () -> Unit,
     ) {
-        FloatingCircleIconButton(
-            onClick = onClick,
-            form = form,
-            appearance = appearance,
+        IconButton(
+            painter = rememberVectorPainter(imageVector),
+            contentDescription = contentDescription,
             modifier = modifier,
-        ) {
-            Icon(
-                imageVector = imageVector,
-                contentDescription = contentDescription,
-                tint = palette.content,
-                modifier = Modifier.size(form.iconSize),
-            )
-        }
+            onClick = onClick,
+        )
     }
 
     @Composable
@@ -73,19 +67,18 @@ public class TopAppBarNavigationIconScope internal constructor(
         modifier: Modifier = Modifier,
         onClick: () -> Unit,
     ) {
-        FloatingCircleIconButton(
-            onClick = onClick,
+        TopAppBarIconButton(
+            painter = painter,
+            contentDescription = contentDescription,
+            palette = palette,
             form = form,
-            appearance = appearance,
+            onClick = onClick,
             modifier = modifier,
-        ) {
-            Icon(
-                painter = painter,
-                contentDescription = contentDescription,
-                tint = palette.content,
-                modifier = Modifier.size(form.iconSize),
-            )
-        }
+            surfaceModifier = Modifier.floatingTopAppBarSurface(
+                appearance = appearance,
+                shape = form.shape,
+            ),
+        )
     }
 }
 
@@ -110,18 +103,12 @@ public class TopAppBarActionsScope internal constructor(
         modifier: Modifier = Modifier,
         onClick: () -> Unit,
     ) {
-        PillActionButton(
-            onClick = onClick,
-            form = form,
+        ActionIconButton(
+            painter = rememberVectorPainter(imageVector),
+            contentDescription = contentDescription,
             modifier = modifier,
-        ) {
-            Icon(
-                imageVector = imageVector,
-                contentDescription = contentDescription,
-                tint = palette.content,
-                modifier = Modifier.size(form.iconSize),
-            )
-        }
+            onClick = onClick,
+        )
     }
 
     @Composable
@@ -131,64 +118,44 @@ public class TopAppBarActionsScope internal constructor(
         modifier: Modifier = Modifier,
         onClick: () -> Unit,
     ) {
-        PillActionButton(
-            onClick = onClick,
+        TopAppBarIconButton(
+            painter = painter,
+            contentDescription = contentDescription,
+            palette = palette,
             form = form,
+            onClick = onClick,
             modifier = modifier,
-        ) {
-            Icon(
-                painter = painter,
-                contentDescription = contentDescription,
-                tint = palette.content,
-                modifier = Modifier.size(form.iconSize),
-            )
-        }
+            surfaceModifier = Modifier.clip(CircleShape),
+        )
     }
 }
 
 @Composable
-private fun FloatingCircleIconButton(
-    onClick: () -> Unit,
+private fun TopAppBarIconButton(
+    painter: Painter,
+    contentDescription: String?,
+    palette: TopAppBarPalette,
     form: TopAppBarForm,
-    appearance: TopAppBarContainerAppearance,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
+    surfaceModifier: Modifier = Modifier,
 ) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(form.controlHeight)
-            .floatingTopAppBarSurface(
-                appearance = appearance,
-                shape = form.shape,
-            )
+            .then(surfaceModifier)
             .clickable(
                 role = Role.Button,
                 onClick = onClick,
             ),
     ) {
-        content()
-    }
-}
-
-@Composable
-private fun PillActionButton(
-    onClick: () -> Unit,
-    form: TopAppBarForm,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit,
-) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = modifier
-            .size(form.controlHeight)
-            .clip(CircleShape)
-            .clickable(
-                role = Role.Button,
-                onClick = onClick,
-            ),
-    ) {
-        content()
+        Icon(
+            painter = painter,
+            contentDescription = contentDescription,
+            tint = palette.content,
+            modifier = Modifier.size(form.iconSize),
+        )
     }
 }
 
