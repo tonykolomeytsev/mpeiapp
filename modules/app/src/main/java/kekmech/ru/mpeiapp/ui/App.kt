@@ -15,8 +15,12 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
@@ -34,6 +38,7 @@ import kekmech.ru.lib_navigation.TabScreenKey
 import kekmech.ru.lib_navigation.bottomTab
 import kekmech.ru.lib_navigation.decorator.PREDICTIVE_BACK_DURATION_MS
 import kekmech.ru.lib_navigation.decorator.rememberPredictiveBackScrimNavEntryDecorator
+import kekmech.ru.lib_navigation.swipe_back.SwipeBackContainer
 import kekmech.ru.mpeiapp.ui.main.rememberMainTabsNavEntryDecorator
 import kekmech.ru.ui_theme.theme.MpeixTheme
 
@@ -46,8 +51,8 @@ private const val SCREEN_SHIFT_DIVIDER = 8
 // Underlying screen moves subtly in parallax by 1/16 of the width (~6.25%)
 private const val SCREEN_PARALLAX_DIVIDER = 16
 
-// The revealed screen starts 1/4 of the width away during predictive back
-private const val PARALLAX_DIVIDER = 4
+// The revealed screen starts 1/8 of the width away during predictive back
+private const val PARALLAX_DIVIDER = 8
 
 /**
  * Корень приложения: все экраны живут в одном back stack'е [Router].
@@ -65,35 +70,50 @@ fun App(
         }
     }
     val bottomSheetStrategy = remember { BottomSheetSceneStrategy<ScreenKey>() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    var activeBottomSheetCount by remember { mutableIntStateOf(0) }
     // The only theme of the app's screens: they don't wrap themselves in MpeixTheme.
     // It also covers scenes drawn outside of the screens, e.g. the bottom sheet container
     MpeixTheme {
         CompositionLocalProvider(LocalRouter provides router) {
-            NavDisplay(
-                backStack = router.backStack,
-                // Shows through while screens cross-fade. Taken from the palette,
-                // the XML window background only mirrors it for the frames before Compose
-                modifier = Modifier.background(MpeixTheme.palette.surface),
-                onBack = { router.executeCommand(PopBackStack()) },
-                entryDecorators = listOf(
-                    rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberViewModelStoreNavEntryDecorator(),
-                    // Screens pass results to each other through LocalResultEventBus
-                    rememberResultEventBusNavEntryDecorator(),
-                    // Placed before MainTabs so the dim scrim covers FloatingNavBar/NavRail too
-                    rememberPredictiveBackScrimNavEntryDecorator(
-                        canDrawScrim = { router.backStack.lastOrNull() !is TabScreenKey },
+            SwipeBackContainer(
+                enabled = {
+                    router.backStack.size > 1 &&
+                        router.backStack.lastOrNull() !is TabScreenKey &&
+                        activeBottomSheetCount == 0
+                },
+                onSwipeStart = { keyboardController?.hide() },
+            ) {
+                NavDisplay(
+                    backStack = router.backStack,
+                    // Shows through while screens cross-fade. Taken from the palette,
+                    // the XML window background only mirrors it for the frames before Compose
+                    modifier = Modifier.background(MpeixTheme.palette.surface),
+                    onBack = { router.executeCommand(PopBackStack()) },
+                    entryDecorators = listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator(),
+                        // Screens pass results to each other through LocalResultEventBus
+                        rememberResultEventBusNavEntryDecorator(),
+                        // Placed before MainTabs so the dim scrim covers FloatingNavBar/NavRail too
+                        rememberPredictiveBackScrimNavEntryDecorator(
+                            canDrawScrim = { router.backStack.lastOrNull() !is TabScreenKey },
+                            onBottomSheetActiveChange = { isActive ->
+                                val delta = if (isActive) 1 else -1
+                                activeBottomSheetCount = (activeBottomSheetCount + delta).coerceAtLeast(0)
+                            },
+                        ),
+                        rememberMainTabsNavEntryDecorator(),
+                        rememberSystemNavBarScrimNavEntryDecorator(),
                     ),
-                    rememberMainTabsNavEntryDecorator(),
-                    rememberSystemNavBarScrimNavEntryDecorator(),
-                ),
-                sceneStrategies = listOf(bottomSheetStrategy),
-                transitionSpec = { forwardScreenTransition() },
-                popTransitionSpec = { popScreenTransition() },
-                // Swipe edge is ignored: closing screen always slides to the right, whichever edge the gesture starts from
-                predictivePopTransitionSpec = { predictivePopTransition() },
-                entryProvider = entryProvider,
-            )
+                    sceneStrategies = listOf(bottomSheetStrategy),
+                    transitionSpec = { forwardScreenTransition() },
+                    popTransitionSpec = { popScreenTransition() },
+                    // Swipe edge is ignored: closing screen always slides to the right, whichever edge the gesture starts from
+                    predictivePopTransitionSpec = { predictivePopTransition() },
+                    entryProvider = entryProvider,
+                )
+            }
         }
     }
 }

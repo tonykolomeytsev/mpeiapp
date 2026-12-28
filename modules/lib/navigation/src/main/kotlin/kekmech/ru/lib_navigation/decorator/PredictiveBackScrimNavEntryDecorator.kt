@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,11 +45,17 @@ private const val PREDICTIVE_BACK_SCRIM_MAX_ALPHA = 0.25f
 @Composable
 public fun rememberPredictiveBackScrimNavEntryDecorator(
     canDrawScrim: () -> Boolean,
+    onBottomSheetActiveChange: (Boolean) -> Unit = {},
 ): NavEntryDecorator<ScreenKey> {
     val currentCanDrawScrim by rememberUpdatedState(canDrawScrim)
+    val currentOnBottomSheetActiveChange by rememberUpdatedState(onBottomSheetActiveChange)
     return remember {
         NavEntryDecorator { entry ->
             if (entry.isBottomSheet) {
+                DisposableEffect(Unit) {
+                    currentOnBottomSheetActiveChange(true)
+                    onDispose { currentOnBottomSheetActiveChange(false) }
+                }
                 entry.Content()
             } else {
                 PredictiveBackScrimContainer(
