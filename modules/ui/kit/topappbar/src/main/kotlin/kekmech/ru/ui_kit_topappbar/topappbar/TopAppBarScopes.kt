@@ -1,0 +1,215 @@
+package kekmech.ru.ui_kit_topappbar.topappbar
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.Role
+
+public class TopAppBarNavigationIconScope internal constructor(
+    private val palette: TopAppBarPalette,
+    private val form: TopAppBarForm,
+    private val appearance: TopAppBarContainerAppearance,
+) {
+
+    @Composable
+    public fun BackIconButton(onClick: () -> Unit) {
+        IconButton(
+            imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+            contentDescription = null,
+            onClick = onClick,
+        )
+    }
+
+    @Composable
+    public fun CloseIconButton(onClick: () -> Unit) {
+        IconButton(
+            imageVector = Icons.Outlined.Close,
+            contentDescription = null,
+            onClick = onClick,
+        )
+    }
+
+    @Composable
+    public fun IconButton(
+        imageVector: ImageVector,
+        contentDescription: String?,
+        modifier: Modifier = Modifier,
+        onClick: () -> Unit,
+    ) {
+        IconButton(
+            painter = rememberVectorPainter(imageVector),
+            contentDescription = contentDescription,
+            modifier = modifier,
+            onClick = onClick,
+        )
+    }
+
+    @Composable
+    public fun IconButton(
+        painter: Painter,
+        contentDescription: String?,
+        modifier: Modifier = Modifier,
+        onClick: () -> Unit,
+    ) {
+        TopAppBarIconButton(
+            painter = painter,
+            contentDescription = contentDescription,
+            palette = palette,
+            form = form,
+            onClick = onClick,
+            modifier = modifier,
+            surfaceModifier = Modifier.floatingTopAppBarSurface(
+                appearance = appearance,
+                shape = form.shape,
+            ),
+        )
+    }
+}
+
+public class TopAppBarActionsScope internal constructor(
+    private val palette: TopAppBarPalette,
+    private val form: TopAppBarForm,
+) {
+
+    @Composable
+    public fun CloseIconButton(onClick: () -> Unit) {
+        ActionIconButton(
+            imageVector = Icons.Outlined.Close,
+            contentDescription = null,
+            onClick = onClick,
+        )
+    }
+
+    @Composable
+    public fun ActionIconButton(
+        imageVector: ImageVector,
+        contentDescription: String?,
+        modifier: Modifier = Modifier,
+        onClick: () -> Unit,
+    ) {
+        ActionIconButton(
+            painter = rememberVectorPainter(imageVector),
+            contentDescription = contentDescription,
+            modifier = modifier,
+            onClick = onClick,
+        )
+    }
+
+    @Composable
+    public fun ActionIconButton(
+        painter: Painter,
+        contentDescription: String?,
+        modifier: Modifier = Modifier,
+        onClick: () -> Unit,
+    ) {
+        TopAppBarIconButton(
+            painter = painter,
+            contentDescription = contentDescription,
+            palette = palette,
+            form = form,
+            onClick = onClick,
+            modifier = modifier,
+            surfaceModifier = Modifier.clip(CircleShape),
+        )
+    }
+}
+
+@Composable
+private fun TopAppBarIconButton(
+    painter: Painter,
+    contentDescription: String?,
+    palette: TopAppBarPalette,
+    form: TopAppBarForm,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    surfaceModifier: Modifier = Modifier,
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(form.controlHeight)
+            .then(surfaceModifier)
+            .clickable(
+                role = Role.Button,
+                onClick = onClick,
+            ),
+    ) {
+        Icon(
+            painter = painter,
+            contentDescription = contentDescription,
+            tint = palette.content,
+            modifier = Modifier.size(form.iconSize),
+        )
+    }
+}
+
+/**
+ * Floating pill container for [TopAppBar] actions: a 48x48 dp circle when hosting a single action,
+ * expanding into a capsule for multiple actions, and collapsing to 0x0 when empty.
+ */
+@Composable
+internal fun FloatingActionsPill(
+    palette: TopAppBarPalette,
+    form: TopAppBarForm,
+    appearance: TopAppBarContainerAppearance,
+    modifier: Modifier = Modifier,
+    content: @Composable TopAppBarActionsScope.() -> Unit,
+) {
+    val scope = remember(palette, form) { TopAppBarActionsScope(palette, form) }
+    val heightDp = form.controlHeight
+    val multiActionHorizontalPaddingDp = form.multiActionHorizontalPadding
+    CompositionLocalProvider(LocalContentColor provides palette.content) {
+        Layout(
+            content = { scope.content() },
+            modifier = modifier.floatingTopAppBarSurface(
+                appearance = appearance,
+                shape = form.shape,
+            ),
+        ) { measurables, constraints ->
+            if (measurables.isEmpty()) {
+                return@Layout layout(0, 0) {}
+            }
+            val heightPx = heightDp.roundToPx()
+            val horizontalPaddingPx = if (measurables.size > 1) {
+                multiActionHorizontalPaddingDp.roundToPx()
+            } else {
+                0
+            }
+            val childConstraints = constraints.copy(
+                minWidth = 0,
+                minHeight = 0,
+                maxHeight = heightPx,
+            )
+            val placeables = measurables.map { it.measure(childConstraints) }
+            val contentWidth = placeables.sumOf { it.width }
+            val totalWidth = maxOf(heightPx, contentWidth + horizontalPaddingPx * 2)
+                .coerceAtMost(constraints.maxWidth)
+            layout(totalWidth, heightPx) {
+                var x = (totalWidth - contentWidth) / 2
+                placeables.forEach { placeable ->
+                    placeable.placeRelative(
+                        x = x,
+                        y = (heightPx - placeable.height) / 2,
+                    )
+                    x += placeable.width
+                }
+            }
+        }
+    }
+}

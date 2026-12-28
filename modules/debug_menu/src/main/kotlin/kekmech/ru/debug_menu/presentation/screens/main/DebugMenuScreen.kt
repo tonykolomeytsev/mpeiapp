@@ -2,10 +2,12 @@ package kekmech.ru.debug_menu.presentation.screens.main
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -37,7 +39,7 @@ import kekmech.ru.ui_kit_dialogs.AlertDialog
 import kekmech.ru.ui_kit_dialogs.AlertDialogState
 import kekmech.ru.ui_kit_dialogs.rememberAlertDialogState
 import kekmech.ru.ui_kit_lists.ListItem
-import kekmech.ru.ui_kit_topappbar.TopAppBar
+import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBar
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -70,18 +72,24 @@ private fun DebugMenuScreen(
     val themeSelectionDialog = rememberAlertDialogState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
     val backStack = LocalNavBackStack.current
 
     Scaffold(
         topBar = {
-            TopAppBar(title = "MpeiX Debug Menu")
+            TopAppBar(
+                title = "MpeiX Debug Menu",
+                isScrolled = listState.canScrollBackward,
+            )
         },
         snackbarHost = {
             SnackbarHost(snackbarHostState)
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = innerPadding,
         ) {
             item {
                 BackendEnvironmentItem(

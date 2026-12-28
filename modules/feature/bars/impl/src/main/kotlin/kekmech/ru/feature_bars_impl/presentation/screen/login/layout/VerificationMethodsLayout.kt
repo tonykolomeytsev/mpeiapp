@@ -32,7 +32,6 @@ import io.github.tonykolomeytsev.mpeix.sdk.VerificationMethodId
 import kekmech.ru.feature_bars_impl.presentation.screen.login.BarsLoginActions
 import kekmech.ru.ui_kit_lists.ListItem
 import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBar
-import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBarNavigationIconScope.CloseIconButton
 import kekmech.ru.ui_theme.layout.adaptiveContentWidth
 import kekmech.ru.ui_theme.theme.MpeixTheme
 
@@ -46,11 +45,13 @@ internal fun VerificationMethodsLayout(
 ) {
     // The state doesn't say which method the code is being sent to, so the tapped one is kept here
     var chosenId by rememberSaveable { mutableStateOf<String?>(null) }
+    val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
             TopAppBar(
                 navigationIcon = { BackIconButton(actions::onBack) },
                 actions = { CloseIconButton(actions::onClose) },
+                isScrolled = scrollState.canScrollBackward,
             )
         },
     ) { innerPadding ->
@@ -58,8 +59,8 @@ internal fun VerificationMethodsLayout(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(scrollState)
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
                 .adaptiveContentWidth()
                 .padding(top = 8.dp, bottom = 16.dp),
         ) {

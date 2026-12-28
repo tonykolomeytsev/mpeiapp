@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,13 +70,13 @@ internal fun AllNotesScreen(
                 },
                 title = stringResource(Strings.all_notes_screen_title),
                 actions = {
-                    IconButton(onClick = onSearchClick) {
-                        Icon(
-                            painter = painterResource(Icons.ic_search_24),
-                            contentDescription = stringResource(Strings.all_notes_search_menu_item),
-                        )
-                    }
+                    ActionIconButton(
+                        painter = painterResource(Icons.ic_search_24),
+                        contentDescription = stringResource(Strings.all_notes_search_menu_item),
+                        onClick = onSearchClick,
+                    )
                 },
+                isScrolled = listState.canScrollBackward,
             )
         },
     ) { innerPadding ->

@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,7 +18,7 @@ import kekmech.ru.lib_elm_compose.ElmContent
 import kekmech.ru.mpeiapp.demo.navigation.NavScreen
 import kekmech.ru.mpeiapp.demo.screens.elmslie.elm.ElmDemoEffect
 import kekmech.ru.mpeiapp.demo.screens.elmslie.elm.ElmDemoStoreFactory
-import kekmech.ru.ui_kit_topappbar.TopAppBar
+import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBar
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
 import org.koin.compose.koinInject
@@ -42,7 +41,6 @@ internal class ElmDemoScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ElmDemoScreen(
     onAccept: (Event) -> Unit,

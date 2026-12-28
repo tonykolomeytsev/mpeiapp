@@ -1,7 +1,8 @@
 package kekmech.ru.debug_menu.presentation.screens.feature_toggles
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -24,7 +25,7 @@ import kekmech.ru.debug_menu.presentation.screens.feature_toggles.elm.FeatureTog
 import kekmech.ru.lib_elm_compose.ElmContent
 import kekmech.ru.ui_kit_lists.ListItem
 import kekmech.ru.ui_kit_switch.Switch
-import kekmech.ru.ui_kit_topappbar.TopAppBar
+import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBar
 import kekmech.ru.ui_theme.theme.MpeixTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
@@ -53,6 +54,7 @@ private fun FeatureTogglesScreen(
     effects: Flow<FeatureTogglesEffect>,
 ) {
     val backStack = LocalNavBackStack.current
+    val listState = rememberLazyListState()
 
     Scaffold(
         topBar = {
@@ -61,6 +63,7 @@ private fun FeatureTogglesScreen(
                 navigationIcon = {
                     BackIconButton { backStack.removeLastOrNull() }
                 },
+                isScrolled = listState.canScrollBackward,
             )
         },
         floatingActionButton = {
@@ -78,7 +81,9 @@ private fun FeatureTogglesScreen(
     ) { innerPadding ->
         val primaryColor = MpeixTheme.palette.primary
         LazyColumn(
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = innerPadding,
         ) {
             for (ft in state.featureToggles.value.orEmpty()) {
                 item(ft.name) {

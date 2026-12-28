@@ -33,11 +33,13 @@ internal fun WhatsNewScreen(
     onBackClick: () -> Unit,
     content: List<WhatsNewBlock> = WhatsNewContent,
 ) {
+    val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
             TopAppBar(
                 navigationIcon = { BackIconButton(onBackClick) },
                 title = stringResource(Strings.whats_new_title),
+                isScrolled = scrollState.canScrollBackward,
             )
         },
         containerColor = MpeixTheme.palette.surface,
@@ -46,8 +48,8 @@ internal fun WhatsNewScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(scrollState)
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
                 .adaptiveContentWidth()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),

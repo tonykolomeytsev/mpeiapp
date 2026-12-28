@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -80,6 +81,7 @@ internal fun BarsAttendanceScreen(
     val layoutDirection = LocalLayoutDirection.current
     val uriHandler = LocalUriHandler.current
     val onOpenUrl: (String) -> Unit = { uriHandler.openUrlSafely(it) }
+    val listState = rememberLazyListState()
     val pullToRefreshState = rememberPullToRefreshState()
     val sharedQuestionnairesError = (state.disciplines as? Resource.Error)?.error?.takeIf { error ->
         error.mandatoryQuestionnairesError() != null &&
@@ -90,6 +92,7 @@ internal fun BarsAttendanceScreen(
             TopAppBar(
                 navigationIcon = { BackIconButton(onClick = onBackClick) },
                 title = stringResource(Strings.bars_attendance_title),
+                isScrolled = listState.canScrollBackward,
             )
         },
     ) { innerPadding ->
@@ -112,6 +115,7 @@ internal fun BarsAttendanceScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .adaptiveContentWidth(),
+                state = listState,
                 contentPadding = PaddingValues(
                     start = innerPadding.calculateStartPadding(layoutDirection),
                     top = innerPadding.calculateTopPadding(),

@@ -123,23 +123,32 @@ internal fun ScheduleDetailsScreen(
             .fillMaxSize()
             .background(MpeixTheme.palette.surface),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .adaptiveContentWidth(),
-        ) {
-            ScheduleDetailsHeader(ui = ui, today = today, onAction = onAction)
-            Box(modifier = Modifier.weight(1f)) {
-                ScheduleDaysPager(
-                    weeks = ui.dayPages,
-                    weekOffset = ui.weekOffset,
-                    selectedDayOfWeek = ui.selectedDate.dayOfWeek.value,
-                    onAction = { onAction(ScheduleDetailsAction.Days(it)) },
-                    // Notes are attached to the selected schedule only, the found one has nothing to open
-                    isClassesClickable = false,
-                    bottomPadding = DaysBottomPadding,
-                )
-                HeaderShadow()
+        Column(modifier = Modifier.fillMaxSize()) {
+            TopAppBar(
+                navigationIcon = {
+                    BackIconButton { onAction(ScheduleDetailsAction.BackClick) }
+                },
+                title = "Быстрый просмотр",
+                showScrim = false,
+            )
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .adaptiveContentWidth(),
+            ) {
+                ScheduleDetailsHeader(ui = ui, today = today, onAction = onAction)
+                Box(modifier = Modifier.weight(1f)) {
+                    ScheduleDaysPager(
+                        weeks = ui.dayPages,
+                        weekOffset = ui.weekOffset,
+                        selectedDayOfWeek = ui.selectedDate.dayOfWeek.value,
+                        onAction = { onAction(ScheduleDetailsAction.Days(it)) },
+                        // Notes are attached to the selected schedule only, the found one has nothing to open
+                        isClassesClickable = false,
+                        bottomPadding = DaysBottomPadding,
+                    )
+                    HeaderShadow()
+                }
             }
         }
         ui.favoritesFab?.let { fab ->
@@ -167,12 +176,6 @@ private fun ScheduleDetailsHeader(
             .fillMaxWidth()
             .background(MpeixTheme.palette.surface),
     ) {
-        TopAppBar(
-            navigationIcon = {
-                BackIconButton { onAction(ScheduleDetailsAction.BackClick) }
-            },
-            title = "Быстрый просмотр",
-        )
         WeeksSummary(
             title = ui.name,
             summary = ui.weeksSummary,

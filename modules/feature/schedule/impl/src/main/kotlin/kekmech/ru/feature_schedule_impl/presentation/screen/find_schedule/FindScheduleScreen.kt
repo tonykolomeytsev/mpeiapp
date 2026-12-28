@@ -92,12 +92,14 @@ internal fun FindScheduleScreen(
         keyboardController?.show()
     }
 
+    val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
             TopAppBar(
                 navigationIcon = {
                     BackIconButton { router.executeCommand(PopBackStack()) }
                 },
+                isScrolled = scrollState.canScrollBackward,
             )
         },
         bottomBar = {
@@ -121,9 +123,9 @@ internal fun FindScheduleScreen(
     ) { innerPadding ->
         Column(
             modifier = Modifier
-                .padding(innerPadding)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
+                .padding(innerPadding)
                 .adaptiveContentWidth()
                 .padding(horizontal = 16.dp),
         ) {

@@ -2,6 +2,8 @@ package kekmech.ru.feature_bars_impl.presentation.screen.login.layout
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -71,14 +74,25 @@ internal fun CredentialsLayout(
     val isPrefilled = !step.prefilledUsername.isNullOrEmpty()
     val usernameFocus = if (isPrefilled) otherFocus else autoFocus
     val passwordFocus = if (isPrefilled) autoFocus else otherFocus
+    val scrollState = rememberScrollState()
     Scaffold(
         // Back closes the screen on the first step, so there is no cross
-        topBar = { TopAppBar(navigationIcon = { BackIconButton(actions::onBack) }) },
+        topBar = {
+            TopAppBar(
+                navigationIcon = { BackIconButton(actions::onBack) },
+                isScrolled = scrollState.canScrollBackward,
+            )
+        },
     ) { innerPadding ->
+        val layoutDirection = LocalLayoutDirection.current
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(
+                    start = innerPadding.calculateStartPadding(layoutDirection),
+                    end = innerPadding.calculateEndPadding(layoutDirection),
+                    bottom = innerPadding.calculateBottomPadding(),
+                )
                 .consumeWindowInsets(innerPadding)
                 .imePadding(),
         ) {
@@ -86,9 +100,9 @@ internal fun CredentialsLayout(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .adaptiveContentWidth()
-                    .padding(top = 8.dp, bottom = 16.dp),
+                    .padding(top = innerPadding.calculateTopPadding() + 8.dp, bottom = 16.dp),
             ) {
                 Text(
                     text = "Вход в БАРС",
