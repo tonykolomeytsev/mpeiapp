@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -71,11 +72,15 @@ private fun DebugMenuScreen(
     val themeSelectionDialog = rememberAlertDialogState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val listState = rememberLazyListState()
     val backStack = LocalNavBackStack.current
 
     Scaffold(
         topBar = {
-            TopAppBar(title = "MpeiX Debug Menu")
+            TopAppBar(
+                title = "MpeiX Debug Menu",
+                isScrolled = listState.canScrollBackward,
+            )
         },
         snackbarHost = {
             SnackbarHost(snackbarHostState)
@@ -83,6 +88,7 @@ private fun DebugMenuScreen(
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = innerPadding,
         ) {
             item {

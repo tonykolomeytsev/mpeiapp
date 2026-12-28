@@ -1,6 +1,5 @@
 package kekmech.ru.ui_kit_topappbar.topappbar
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -16,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
@@ -25,6 +23,7 @@ import androidx.compose.ui.semantics.Role
 public class TopAppBarNavigationIconScope internal constructor(
     private val palette: TopAppBarPalette,
     private val form: TopAppBarForm,
+    private val appearance: TopAppBarContainerAppearance,
 ) {
 
     @Composable
@@ -54,8 +53,8 @@ public class TopAppBarNavigationIconScope internal constructor(
     ) {
         FloatingCircleIconButton(
             onClick = onClick,
-            palette = palette,
             form = form,
+            appearance = appearance,
             modifier = modifier,
         ) {
             Icon(
@@ -76,8 +75,8 @@ public class TopAppBarNavigationIconScope internal constructor(
     ) {
         FloatingCircleIconButton(
             onClick = onClick,
-            palette = palette,
             form = form,
+            appearance = appearance,
             modifier = modifier,
         ) {
             Icon(
@@ -150,8 +149,8 @@ public class TopAppBarActionsScope internal constructor(
 @Composable
 private fun FloatingCircleIconButton(
     onClick: () -> Unit,
-    palette: TopAppBarPalette,
     form: TopAppBarForm,
+    appearance: TopAppBarContainerAppearance,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -159,15 +158,10 @@ private fun FloatingCircleIconButton(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(form.controlHeight)
-            .shadow(
-                elevation = form.elevation,
+            .floatingTopAppBarSurface(
+                appearance = appearance,
                 shape = form.shape,
             )
-            .background(
-                color = palette.container,
-                shape = form.shape,
-            )
-            .clip(form.shape)
             .clickable(
                 role = Role.Button,
                 onClick = onClick,
@@ -206,6 +200,7 @@ private fun PillActionButton(
 internal fun FloatingActionsPill(
     palette: TopAppBarPalette,
     form: TopAppBarForm,
+    appearance: TopAppBarContainerAppearance,
     modifier: Modifier = Modifier,
     content: @Composable TopAppBarActionsScope.() -> Unit,
 ) {
@@ -215,16 +210,10 @@ internal fun FloatingActionsPill(
     CompositionLocalProvider(LocalContentColor provides palette.content) {
         Layout(
             content = { scope.content() },
-            modifier = modifier
-                .shadow(
-                    elevation = form.elevation,
-                    shape = form.shape,
-                )
-                .background(
-                    color = palette.container,
-                    shape = form.shape,
-                )
-                .clip(form.shape),
+            modifier = modifier.floatingTopAppBarSurface(
+                appearance = appearance,
+                shape = form.shape,
+            ),
         ) { measurables, constraints ->
             if (measurables.isEmpty()) {
                 return@Layout layout(0, 0) {}

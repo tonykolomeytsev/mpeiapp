@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -48,6 +49,7 @@ internal fun FavoritesScreen(
     onFavoriteClick: (FavoriteSchedule) -> Unit,
     onFavoriteDelete: (FavoriteSchedule) -> Unit,
 ) {
+    val listState = rememberLazyListState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -55,6 +57,7 @@ internal fun FavoritesScreen(
                     BackIconButton(onBackClick)
                 },
                 title = stringResource(Strings.favorites_screen_title),
+                isScrolled = listState.canScrollBackward,
             )
         },
     ) { innerPadding ->
@@ -62,6 +65,7 @@ internal fun FavoritesScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .adaptiveContentWidth(),
+            state = listState,
             contentPadding = innerPadding,
         ) {
             item {

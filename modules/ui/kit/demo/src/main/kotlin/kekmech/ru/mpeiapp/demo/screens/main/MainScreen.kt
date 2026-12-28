@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -39,6 +40,7 @@ internal object MainScreen : NavScreen {
 private fun MainScreen() {
     val backStack = LocalNavBackStack.current
     val layoutDirection = LocalLayoutDirection.current
+    val listState = rememberLazyListState()
 
     Scaffold(
         topBar = {
@@ -47,11 +49,13 @@ private fun MainScreen() {
                 actions = {
                     ToggleThemeActionButton()
                 },
+                isScrolled = listState.canScrollBackward,
             )
         },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = PaddingValues(
                 start = innerPadding.calculateStartPadding(layoutDirection) + 16.dp,
                 top = innerPadding.calculateTopPadding() + 16.dp,

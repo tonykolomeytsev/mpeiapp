@@ -74,9 +74,15 @@ internal fun CredentialsLayout(
     val isPrefilled = !step.prefilledUsername.isNullOrEmpty()
     val usernameFocus = if (isPrefilled) otherFocus else autoFocus
     val passwordFocus = if (isPrefilled) autoFocus else otherFocus
+    val scrollState = rememberScrollState()
     Scaffold(
         // Back closes the screen on the first step, so there is no cross
-        topBar = { TopAppBar(navigationIcon = { BackIconButton(actions::onBack) }) },
+        topBar = {
+            TopAppBar(
+                navigationIcon = { BackIconButton(actions::onBack) },
+                isScrolled = scrollState.canScrollBackward,
+            )
+        },
     ) { innerPadding ->
         val layoutDirection = LocalLayoutDirection.current
         Column(
@@ -94,7 +100,7 @@ internal fun CredentialsLayout(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .adaptiveContentWidth()
                     .padding(top = innerPadding.calculateTopPadding() + 8.dp, bottom = 16.dp),
             ) {

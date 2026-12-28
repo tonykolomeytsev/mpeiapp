@@ -76,6 +76,7 @@ internal fun AllNotesScreen(
                         onClick = onSearchClick,
                     )
                 },
+                isScrolled = listState.canScrollBackward,
             )
         },
     ) { innerPadding ->

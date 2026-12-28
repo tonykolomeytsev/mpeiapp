@@ -3,6 +3,7 @@ package kekmech.ru.mpeiapp.demo.screens.components.topappbar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Scaffold
@@ -43,6 +44,7 @@ internal object ComponentsTopAppBarNavTarget : NavScreen {
 @Composable
 private fun ComponentsTopAppBarScreen() {
     val backStack = LocalNavBackStack.current
+    val listState = rememberLazyListState()
     var titleMode by remember { mutableStateOf(DemoTitleMode.Plain) }
     var isLongTitle by remember { mutableStateOf(false) }
     var actionsCount by remember { mutableIntStateOf(1) }
@@ -84,12 +86,14 @@ private fun ComponentsTopAppBarScreen() {
                 } else {
                     null
                 },
+                isScrolled = listState.canScrollBackward,
                 showScrim = showScrim,
             )
         },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = innerPadding,
         ) {
             item(key = "title_mode") {
@@ -125,7 +129,7 @@ private fun ComponentsTopAppBarScreen() {
             item(key = "show_scrim") {
                 ListItem(
                     headlineText = "Gradient scrim",
-                    supportingText = if (showScrim) "Visible (75% -> 0%)" else "Hidden",
+                    supportingText = if (showScrim) "Visible (85% -> 0%)" else "Hidden",
                     modifier = Modifier.clickable { showScrim = !showScrim },
                 )
             }

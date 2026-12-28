@@ -71,12 +71,14 @@ internal fun EditFavoriteScreen(
         keyboardController?.show()
     }
 
+    val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
             TopAppBar(
                 navigationIcon = {
                     BackIconButton(onBackClick)
                 },
+                isScrolled = scrollState.canScrollBackward,
             )
         },
         bottomBar = {
@@ -94,7 +96,7 @@ internal fun EditFavoriteScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(innerPadding)
                 .adaptiveContentWidth()
                 .padding(horizontal = 16.dp),

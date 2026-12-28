@@ -2,6 +2,7 @@ package kekmech.ru.debug_menu.presentation.screens.feature_toggles
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -53,6 +54,7 @@ private fun FeatureTogglesScreen(
     effects: Flow<FeatureTogglesEffect>,
 ) {
     val backStack = LocalNavBackStack.current
+    val listState = rememberLazyListState()
 
     Scaffold(
         topBar = {
@@ -61,6 +63,7 @@ private fun FeatureTogglesScreen(
                 navigationIcon = {
                     BackIconButton { backStack.removeLastOrNull() }
                 },
+                isScrolled = listState.canScrollBackward,
             )
         },
         floatingActionButton = {
@@ -79,6 +82,7 @@ private fun FeatureTogglesScreen(
         val primaryColor = MpeixTheme.palette.primary
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = innerPadding,
         ) {
             for (ft in state.featureToggles.value.orEmpty()) {

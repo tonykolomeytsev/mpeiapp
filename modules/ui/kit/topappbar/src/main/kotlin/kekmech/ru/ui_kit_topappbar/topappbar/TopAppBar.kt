@@ -1,5 +1,9 @@
 package kekmech.ru.ui_kit_topappbar.topappbar
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,15 +20,20 @@ import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kekmech.ru.ui_theme.layout.LocalIsCompactHeight
 import kekmech.ru.ui_theme.layout.safeSystemBars
@@ -51,16 +60,22 @@ private enum class TopAppBarSlot {
  * - Optional floating circular navigation button (48x48 dp) on the start edge
  * - Optional centered title as plain text over the gradient scrim or inside a floating pill
  * - Optional floating actions container (circle for 1 action, pill for 2+ actions) on the end edge
- * - Top-to-bottom 75% → 0% gradient scrim underneath ([TopAppBarScrim])
+ * - Top-to-bottom 85% → 0% gradient scrim underneath ([TopAppBarScrim])
+ *
+ * At rest (`isScrolled = false`), pill controls blend into the screen surface with no elevation.
+ * When content scrolls behind the bar (`isScrolled = true`), controls smoothly animate to the
+ * floating container color and drop shadow.
  *
  * The bar spans full width (iPadOS-like behavior on wide screens) and does not consume touches
  * in the empty areas between controls, so scrolled content underneath remains interactive.
  *
  * Usage:
  * ```kotlin
+ * val listState = rememberLazyListState()
  * TopAppBar(
  *     navigationIcon = { BackIconButton(onClick = onBack) },
  *     title = "Настройки",
+ *     isScrolled = listState.canScrollBackward,
  *     actions = {
  *         ActionIconButton(
  *             imageVector = Icons.Outlined.Search,
@@ -78,6 +93,7 @@ public fun TopAppBar(
     title: String? = null,
     titleStyle: TopAppBarTitleStyle = TopAppBarTitleStyle.Plain,
     actions: (@Composable TopAppBarActionsScope.() -> Unit)? = null,
+    isScrolled: Boolean = false,
     showScrim: Boolean = true,
     windowInsets: WindowInsets = WindowInsets.safeSystemBars
         .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top),
@@ -85,7 +101,25 @@ public fun TopAppBar(
     form: TopAppBarForm = TopAppBarForm.Default,
 ) {
     val topPadding = if (LocalIsCompactHeight.current) form.compactTopPadding else form.topPadding
-    val navigationScope = remember(palette, form) { TopAppBarNavigationIconScope(palette, form) }
+    val containerColor = animateColorAsState(
+        targetValue = if (isScrolled) palette.scrolledContainer else palette.container,
+        animationSpec = ContainerColorAnimationSpec,
+        label = "TopAppBarContainerColor",
+    )
+    val elevation = animateDpAsState(
+        targetValue = if (isScrolled) form.scrolledElevation else form.elevation,
+        animationSpec = ElevationAnimationSpec,
+        label = "TopAppBarElevation",
+    )
+    val appearance = remember(containerColor, elevation) {
+        TopAppBarContainerAppearance(
+            containerColor = containerColor,
+            elevation = elevation,
+        )
+    }
+    val navigationScope = remember(palette, form, appearance) {
+        TopAppBarNavigationIconScope(palette, form, appearance)
+    }
 
     Box(modifier = modifier.fillMaxWidth()) {
         if (showScrim) {
@@ -119,6 +153,7 @@ public fun TopAppBar(
                     titleStyle = titleStyle,
                     palette = palette,
                     form = form,
+                    appearance = appearance,
                     modifier = Modifier.layoutId(TopAppBarSlot.Title),
                 )
             }
@@ -126,6 +161,7 @@ public fun TopAppBar(
                 FloatingActionsPill(
                     palette = palette,
                     form = form,
+                    appearance = appearance,
                     modifier = Modifier.layoutId(TopAppBarSlot.Actions),
                     content = actions,
                 )
@@ -207,12 +243,39 @@ private fun TopAppBarRow(
     }
 }
 
+@Stable
+internal class TopAppBarContainerAppearance(
+    val containerColor: State<Color>,
+    val elevation: State<Dp>,
+)
+
+/**
+ * Draws a clipped pill/circle background and shadow whose color and elevation animate in the
+ * graphics/draw phases without recomposing [TopAppBar] slots.
+ */
+internal fun Modifier.floatingTopAppBarSurface(
+    appearance: TopAppBarContainerAppearance,
+    shape: Shape,
+): Modifier = this
+    .graphicsLayer {
+        shadowElevation = appearance.elevation.value.toPx().coerceAtLeast(0f)
+        this.shape = shape
+        clip = true
+    }
+    .drawBehind {
+        drawRect(color = appearance.containerColor.value)
+    }
+
+private val ContainerColorAnimationSpec = spring<Color>(stiffness = Spring.StiffnessMediumLow)
+private val ElevationAnimationSpec = spring<Dp>(stiffness = Spring.StiffnessMediumLow)
+
 @Composable
 private fun TopAppBarTitle(
     title: String,
     titleStyle: TopAppBarTitleStyle,
     palette: TopAppBarPalette,
     form: TopAppBarForm,
+    appearance: TopAppBarContainerAppearance,
     modifier: Modifier = Modifier,
 ) {
     when (titleStyle) {
@@ -230,15 +293,10 @@ private fun TopAppBarTitle(
             contentAlignment = Alignment.Center,
             modifier = modifier
                 .height(form.controlHeight)
-                .shadow(
-                    elevation = form.elevation,
+                .floatingTopAppBarSurface(
+                    appearance = appearance,
                     shape = form.shape,
                 )
-                .background(
-                    color = palette.container,
-                    shape = form.shape,
-                )
-                .clip(form.shape)
                 .padding(horizontal = form.titlePillHorizontalPadding),
         ) {
             Text(
@@ -264,16 +322,24 @@ private fun TopAppBarVariantsPreview() {
         ) {
             TopAppBar(
                 navigationIcon = { BackIconButton(onClick = {}) },
-                title = "Настройки",
+                title = "Настройки (вверху)",
+                isScrolled = false,
+            )
+            TopAppBar(
+                navigationIcon = { BackIconButton(onClick = {}) },
+                title = "Настройки (прокручено)",
+                isScrolled = true,
             )
             TopAppBar(
                 navigationIcon = { BackIconButton(onClick = {}) },
                 title = "Быстрый просмотр",
                 titleStyle = TopAppBarTitleStyle.Pill,
+                isScrolled = true,
             )
             TopAppBar(
                 navigationIcon = { BackIconButton(onClick = {}) },
                 title = "Все заметки",
+                isScrolled = true,
                 actions = {
                     ActionIconButton(
                         imageVector = Icons.Outlined.Search,
@@ -286,6 +352,7 @@ private fun TopAppBarVariantsPreview() {
                 navigationIcon = { BackIconButton(onClick = {}) },
                 title = "Длинный заголовок экрана в пилюле",
                 titleStyle = TopAppBarTitleStyle.Pill,
+                isScrolled = true,
                 actions = {
                     ActionIconButton(
                         imageVector = Icons.Outlined.Search,
@@ -301,6 +368,7 @@ private fun TopAppBarVariantsPreview() {
             )
             TopAppBar(
                 navigationIcon = { BackIconButton(onClick = {}) },
+                isScrolled = false,
                 actions = { CloseIconButton(onClick = {}) },
             )
         }

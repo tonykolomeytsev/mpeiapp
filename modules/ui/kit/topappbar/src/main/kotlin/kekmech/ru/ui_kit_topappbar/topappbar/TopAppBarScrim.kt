@@ -25,11 +25,11 @@ import kekmech.ru.ui_theme.theme.MpeixTheme
 /**
  * # TopAppBarScrim
  *
- * Gradient scrim drawn behind the floating [TopAppBar]: stays at 75% surface opacity from the
+ * Gradient scrim drawn behind the floating [TopAppBar]: stays at 85% surface opacity from the
  * top of the screen down to `windowInsets.top + fadeStartOffset` (typically the vertical center
  * of the toolbar controls), then eases smoothly to 0% at the bottom edge.
  *
- * Keeping 75% across both the status bar and upper half of the bar keeps status bar icons and
+ * Keeping 85% across both the status bar and upper half of the bar keeps status bar icons and
  * centered plain titles readable over scrolling content, while the `EaseInOut` curve avoids a
  * visible edge at either end of the fade.
  *
@@ -38,7 +38,7 @@ import kekmech.ru.ui_theme.theme.MpeixTheme
  * @param modifier the [Modifier] to be applied to this scrim
  * @param palette colors of the top app bar
  * @param windowInsets top insets included before [fadeStartOffset]
- * @param fadeStartOffset distance below [windowInsets] where the fade from 75% to 0% begins
+ * @param fadeStartOffset distance below [windowInsets] where the fade from 85% to 0% begins
  */
 @Composable
 public fun TopAppBarScrim(
@@ -114,6 +114,7 @@ private fun TopAppBarScrimPreview() {
             TopAppBar(
                 navigationIcon = { BackIconButton(onClick = {}) },
                 title = "Настройки",
+                isScrolled = true,
             )
         }
     }

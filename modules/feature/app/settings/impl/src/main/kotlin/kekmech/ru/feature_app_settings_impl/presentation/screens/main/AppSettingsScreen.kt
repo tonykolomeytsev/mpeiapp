@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -67,6 +68,7 @@ internal fun AppSettingsScreen(
     state: State,
     onAction: (AppSettingsAction) -> Unit,
 ) {
+    val listState = rememberLazyListState()
     Scaffold(
         topBar = {
             TopAppBar(
@@ -74,6 +76,7 @@ internal fun AppSettingsScreen(
                     BackIconButton { onAction(AppSettingsAction.BackClick) }
                 },
                 title = stringResource(Strings.app_settings_screen_title),
+                isScrolled = listState.canScrollBackward,
             )
         },
     ) { innerPadding ->
@@ -81,6 +84,7 @@ internal fun AppSettingsScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .adaptiveContentWidth(),
+            state = listState,
             contentPadding = innerPadding,
         ) {
             val appSettings = state.appSettings

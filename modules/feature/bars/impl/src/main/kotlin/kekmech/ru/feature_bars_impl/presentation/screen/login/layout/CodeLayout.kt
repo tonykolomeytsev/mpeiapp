@@ -61,11 +61,13 @@ internal fun CodeLayout(
 ) {
     var code by rememberSaveable { mutableStateOf("") }
     val submit = { if (code.isNotBlank()) actions.onSubmitCode(code) }
+    val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
             TopAppBar(
                 navigationIcon = { BackIconButton(actions::onBack) },
                 actions = { CloseIconButton(actions::onClose) },
+                isScrolled = scrollState.canScrollBackward,
             )
         },
     ) { innerPadding ->
@@ -85,7 +87,7 @@ internal fun CodeLayout(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scrollState)
                     .adaptiveContentWidth()
                     .padding(top = innerPadding.calculateTopPadding() + 8.dp, bottom = 16.dp),
             ) {

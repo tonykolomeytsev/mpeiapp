@@ -40,11 +40,13 @@ internal fun SubaccountsLayout(
 ) {
     // The state doesn't say which subaccount is being opened, so the tapped one is kept here
     var chosenId by rememberSaveable { mutableStateOf<String?>(null) }
+    val scrollState = rememberScrollState()
     Scaffold(
         topBar = {
             TopAppBar(
                 navigationIcon = { BackIconButton(actions::onBack) },
                 actions = { CloseIconButton(actions::onClose) },
+                isScrolled = scrollState.canScrollBackward,
             )
         },
     ) { innerPadding ->
@@ -52,7 +54,7 @@ internal fun SubaccountsLayout(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(scrollState)
                 .padding(innerPadding)
                 .adaptiveContentWidth()
                 .padding(top = 8.dp, bottom = 16.dp),
