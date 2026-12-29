@@ -44,7 +44,6 @@ import kekmech.ru.feature_dashboard_impl.presentation.screen.main.compose.Search
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.compose.SelectedScheduleItem
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.compose.TimePrediction
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.compose.UpcomingEventsShimmer
-import kekmech.ru.feature_dashboard_impl.presentation.screen.main.compose.WhatsNewBanner
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.elm.DashboardState
 import kekmech.ru.feature_schedule_favorite_api.domain.model.FavoriteSchedule
 import kekmech.ru.feature_notes_api.domain.model.Note
@@ -180,12 +179,6 @@ private fun LazyItemScope.DashboardItem(
             modifier = itemModifier,
         )
 
-        is DashboardListItem.WhatsNewBanner -> WhatsNewBanner(
-            onClick = { onAction(DashboardAction.WhatsNewBannerClick) },
-            onDismissClick = { onAction(DashboardAction.WhatsNewBannerDismissClick) },
-            modifier = itemModifier.padding(horizontal = 16.dp),
-        )
-
         is DashboardListItem.LunchBanner -> LunchBanner(
             onClick = { onAction(DashboardAction.LunchBannerClick) },
             modifier = itemModifier.padding(horizontal = 16.dp),
@@ -316,18 +309,6 @@ private fun DashboardScreenPreview() {
     MpeixPreview {
         DashboardScreen(
             state = PreviewState,
-            scrollToTopRequests = emptyFlow(),
-            onAction = { /* no-op */ },
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun DashboardScreenWhatsNewPreview() {
-    MpeixPreview {
-        DashboardScreen(
-            state = PreviewState.copy(isWhatsNewBannerVisible = true),
             scrollToTopRequests = emptyFlow(),
             onAction = { /* no-op */ },
         )

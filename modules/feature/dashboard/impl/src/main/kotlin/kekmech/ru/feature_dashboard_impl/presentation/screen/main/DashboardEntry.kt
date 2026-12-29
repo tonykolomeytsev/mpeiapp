@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation3.runtime.result.ResultEffect
 import kekmech.ru.feature_app_settings_api.AppSettingsFeatureLauncher
 import kekmech.ru.feature_dashboard_impl.di.DashboardDependencies
-import kekmech.ru.feature_dashboard_impl.navigation.WhatsNewScreenKey
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.elm.DashboardEffect
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.elm.DashboardEvent.Ui
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.elm.DashboardStoreFactory
@@ -18,9 +17,7 @@ import kekmech.ru.feature_schedule_api.domain.model.SelectedSchedule
 import kekmech.ru.lib_analytics_android.ext.rememberScreenAnalytics
 import kekmech.ru.lib_elm_compose.EffectHandler
 import kekmech.ru.lib_elm_compose.ElmContent
-import kekmech.ru.lib_navigation.AddScreenForward
 import kekmech.ru.lib_navigation.BottomTab
-import kekmech.ru.lib_navigation.LocalRouter
 import kekmech.ru.ui_kit_banner.BannerHost
 import kekmech.ru.ui_kit_banner.BannerHostState
 import kotlinx.coroutines.flow.filter
@@ -37,7 +34,6 @@ internal fun DashboardEntry() {
     val analytics = rememberScreenAnalytics("Dashboard")
     val dependencies = koinInject<DashboardDependencies>()
     val context = LocalContext.current
-    val router = LocalRouter.current
     val bannerHostState = remember { BannerHostState() }
     val scrollToTopRequests = remember(dependencies) {
         dependencies.bottomTabsSwitcher.reselects
@@ -103,16 +99,6 @@ internal fun DashboardEntry() {
                         is DashboardAction.LunchBannerClick -> {
                             analytics.sendClick("BannerLunch")
                             dependencies.bottomTabsSwitcher.changeTab(BottomTab.MAP)
-                        }
-
-                        is DashboardAction.WhatsNewBannerClick -> {
-                            analytics.sendClick("BannerWhatsNew")
-                            router.executeCommand(AddScreenForward(WhatsNewScreenKey))
-                        }
-
-                        is DashboardAction.WhatsNewBannerDismissClick -> {
-                            analytics.sendClick("BannerWhatsNewDismiss")
-                            onAccept(Ui.Click.WhatsNewBannerDismiss)
                         }
 
                         is DashboardAction.ShowAllNotesClick -> {

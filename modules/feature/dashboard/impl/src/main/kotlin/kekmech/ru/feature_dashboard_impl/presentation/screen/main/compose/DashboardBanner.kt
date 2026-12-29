@@ -7,17 +7,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -99,49 +93,6 @@ internal fun LunchBanner(
     )
 }
 
-/**
- * Banner leading to the "What's new" screen. Can be dismissed with the close button.
- */
-@Composable
-internal fun WhatsNewBanner(
-    onClick: () -> Unit,
-    onDismissClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MpeixTheme.palette.secondary)
-            .clickable(onClick = onClick),
-    ) {
-        Row(
-            // the end padding leaves room for the close button
-            modifier = Modifier
-                .padding(start = 16.dp, end = 40.dp)
-                .heightIn(min = 48.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(Strings.dashboard_banner_whats_new_header),
-                style = MpeixTheme.typography.titleMedium,
-                color = MpeixTheme.palette.onSurface,
-            )
-        }
-        IconButton(
-            onClick = onDismissClick,
-            modifier = Modifier.align(Alignment.TopEnd),
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Close,
-                contentDescription = null,
-                tint = MpeixTheme.palette.onSurfaceVariant,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-    }
-}
-
 @PreviewLightDark
 @Composable
 private fun DashboardBannerPreview() {
@@ -153,7 +104,6 @@ private fun DashboardBannerPreview() {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             LunchBanner(onClick = { /* no-op */ })
-            WhatsNewBanner(onClick = { /* no-op */ }, onDismissClick = { /* no-op */ })
         }
     }
 }
