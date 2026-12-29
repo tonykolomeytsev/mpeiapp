@@ -44,7 +44,7 @@ import kekmech.ru.feature_dashboard_impl.presentation.screen.main.compose.TimePr
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.compose.UpcomingEventsShimmer
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.compose.WhatsNewBanner
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.elm.DashboardState
-import kekmech.ru.feature_favorite_schedule_api.domain.model.FavoriteSchedule
+import kekmech.ru.feature_schedule_favorite_api.domain.model.FavoriteSchedule
 import kekmech.ru.feature_notes_api.domain.model.Note
 import kekmech.ru.feature_notes_ui.NoteItem
 import kekmech.ru.feature_schedule_api.domain.model.Classes

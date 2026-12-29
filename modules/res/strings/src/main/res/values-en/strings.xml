@@ -286,6 +286,11 @@
     <string name="favorites_empty_state_add">ADD SCHEDULE</string>
     <string name="favorites_help_title">How it works?</string>
     <string name="favorites_help_text">The groups and persons included in this list will be displayed on the main page. You can switch between groups with one click without typing their name in the search.</string>
+    <string name="favorites_delete_title">Remove from favorites?</string>
+    <string name="favorites_delete_text">Do you really want to remove \"%s\" from favorites?</string>
+    <string name="favorites_delete_confirm">Delete</string>
+    <string name="favorites_delete_cancel">Cancel</string>
+    <string name="favorites_delete_content_description">Delete %s</string>
 
     <string name="edit_favorite_screen_subtitle">Write a short description for the selected schedule. You can also leave the description blank.</string>
     <string name="edit_favorite_hint">Description for the group or person</string>

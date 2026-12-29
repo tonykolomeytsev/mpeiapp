@@ -1,6 +1,6 @@
 package kekmech.ru.feature_app_settings_impl.navigation
 
-import kekmech.ru.feature_favorite_schedule_api.domain.model.FavoriteSchedule
+import kekmech.ru.feature_schedule_favorite_api.domain.model.FavoriteSchedule
 import kekmech.ru.lib_navigation.ScreenKey
 import kotlinx.parcelize.Parcelize
 

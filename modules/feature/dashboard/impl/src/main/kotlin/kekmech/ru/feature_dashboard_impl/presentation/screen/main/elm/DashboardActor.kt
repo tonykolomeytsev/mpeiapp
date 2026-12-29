@@ -5,7 +5,7 @@ import kekmech.ru.feature_dashboard_impl.data.repository.WhatsNewBannerRepositor
 import kekmech.ru.feature_dashboard_impl.domain.interactor.GetUpcomingEventsInteractor
 import kekmech.ru.feature_dashboard_impl.domain.model.UpcomingEventsPrediction
 import kekmech.ru.feature_dashboard_impl.presentation.screen.main.elm.DashboardEvent.Internal
-import kekmech.ru.feature_favorite_schedule_api.data.repository.FavoriteScheduleRepository
+import kekmech.ru.feature_schedule_favorite_api.data.repository.FavoriteScheduleRepository
 import kekmech.ru.feature_notes_api.interactors.GetActualNotesInteractor
 import kekmech.ru.feature_schedule_api.data.repository.ScheduleRepository
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleKey

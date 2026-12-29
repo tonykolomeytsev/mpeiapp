@@ -1,6 +1,6 @@
 package kekmech.ru.feature_schedule_impl.sync
 
-import kekmech.ru.feature_favorite_schedule_api.data.repository.FavoriteScheduleRepository
+import kekmech.ru.feature_schedule_favorite_api.data.repository.FavoriteScheduleRepository
 import kekmech.ru.feature_schedule_api.data.repository.ScheduleRepository
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleKey
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleType

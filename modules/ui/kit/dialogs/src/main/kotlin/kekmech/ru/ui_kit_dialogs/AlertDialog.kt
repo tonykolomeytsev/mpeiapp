@@ -1,8 +1,5 @@
 package kekmech.ru.ui_kit_dialogs
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,12 +92,7 @@ public fun AlertDialog(
     properties: DialogProperties = DialogProperties(),
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    AnimatedVisibility(
-        visible = state.dialogVisible,
-        enter = fadeIn(),
-        exit = fadeOut(),
-        label = "AlertDialogAnimatedVisibility"
-    ) {
+    if (state.dialogVisible) {
         androidx.compose.material3.BasicAlertDialog(
             onDismissRequest = onDismissRequest,
             modifier = modifier,
@@ -177,12 +169,7 @@ public fun AlertDialog(
     content: @Composable (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
 ) {
-    AnimatedVisibility(
-        visible = state.dialogVisible,
-        enter = fadeIn(),
-        exit = fadeOut(),
-        label = "AlertDialogAnimatedVisibility"
-    ) {
+    if (state.dialogVisible) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = onDismissRequest,
             confirmButton = confirmButton,
