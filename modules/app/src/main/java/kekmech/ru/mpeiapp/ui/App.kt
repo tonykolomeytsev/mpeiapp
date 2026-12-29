@@ -39,6 +39,7 @@ import kekmech.ru.lib_navigation.bottomTab
 import kekmech.ru.lib_navigation.decorator.PREDICTIVE_BACK_DURATION_MS
 import kekmech.ru.lib_navigation.decorator.rememberPredictiveBackScrimNavEntryDecorator
 import kekmech.ru.lib_navigation.swipe_back.SwipeBackContainer
+import kekmech.ru.lib_navigation.swipe_back.isSwipeBackEnabled
 import kekmech.ru.mpeiapp.ui.main.rememberMainTabsNavEntryDecorator
 import kekmech.ru.ui_theme.theme.MpeixTheme
 
@@ -79,9 +80,10 @@ fun App(
         CompositionLocalProvider(LocalRouter provides router) {
             SwipeBackContainer(
                 enabled = {
+                    val topKey = router.backStack.lastOrNull()
                     router.backStack.size > 1 &&
-                        router.backStack.lastOrNull() !is TabScreenKey &&
-                        activeBottomSheetCount == 0
+                        activeBottomSheetCount == 0 &&
+                        topKey?.let(entryProvider)?.isSwipeBackEnabled == true
                 },
                 onSwipeStart = { keyboardController?.hide() },
             ) {
