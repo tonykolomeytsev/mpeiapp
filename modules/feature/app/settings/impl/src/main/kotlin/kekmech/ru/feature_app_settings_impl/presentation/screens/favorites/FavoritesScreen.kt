@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kekmech.ru.feature_app_settings_impl.R
 import kekmech.ru.feature_app_settings_impl.presentation.screens.favorites.elm.FavoritesState
-import kekmech.ru.feature_favorite_schedule_api.domain.model.FavoriteSchedule
+import kekmech.ru.feature_schedule_favorite_api.domain.model.FavoriteSchedule
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleType
 import kekmech.ru.ui_kit_buttons.button.Button
 import kekmech.ru.ui_kit_buttons.button.ButtonPalette

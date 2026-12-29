@@ -99,7 +99,7 @@ dependencies {
     implementation(project(":feature_bars_impl"))
     implementation(project(":feature_contributors_impl"))
     implementation(project(":feature_dashboard_impl"))
-    implementation(project(":feature_favorite_schedule_impl"))
+    implementation(project(":feature_schedule_favorite_impl"))
     implementation(project(":feature_main_screen_api"))
     implementation(project(":feature_main_screen_impl"))
     implementation(project(":feature_map_api"))

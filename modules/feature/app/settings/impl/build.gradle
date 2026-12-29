@@ -24,7 +24,7 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.compose.activity)
     implementation(project(":feature_app_settings_api"))
-    implementation(project(":feature_favorite_schedule_api"))
+    implementation(project(":feature_schedule_favorite_api"))
     implementation(project(":feature_contributors_api"))
     implementation(project(":feature_schedule_api"))
 

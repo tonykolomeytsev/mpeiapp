@@ -1,6 +1,6 @@
 package kekmech.ru.feature_search_impl.screens.schedule_details.elm
 
-import kekmech.ru.feature_favorite_schedule_api.domain.model.FavoriteSchedule
+import kekmech.ru.feature_schedule_favorite_api.domain.model.FavoriteSchedule
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsEvent.Internal
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsEvent.Ui
 import money.vivid.elmslie.core.store.ScreenReducer

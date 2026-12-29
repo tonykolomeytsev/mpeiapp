@@ -5,7 +5,7 @@ import androidx.navigation3.runtime.result.ResultEffect
 import kekmech.ru.feature_app_settings_impl.di.AppSettingDependencies
 import kekmech.ru.feature_app_settings_impl.navigation.EditFavoriteScreenKey
 import kekmech.ru.feature_app_settings_impl.presentation.screens.favorites.elm.FavoritesEvent.Ui
-import kekmech.ru.feature_favorite_schedule_api.domain.model.FavoriteSchedule
+import kekmech.ru.feature_schedule_favorite_api.domain.model.FavoriteSchedule
 import kekmech.ru.feature_schedule_api.ScheduleFeatureApi.ContinueTo.BACK_WITH_RESULT
 import kekmech.ru.feature_schedule_api.domain.model.SelectedSchedule
 import kekmech.ru.lib_analytics_android.ext.rememberScreenAnalytics

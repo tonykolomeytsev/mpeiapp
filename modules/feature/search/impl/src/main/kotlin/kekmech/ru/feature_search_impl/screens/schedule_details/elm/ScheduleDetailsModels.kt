@@ -1,7 +1,7 @@
 package kekmech.ru.feature_search_impl.screens.schedule_details.elm
 
 import kekmech.ru.ext_kotlin.moscowLocalDate
-import kekmech.ru.feature_favorite_schedule_api.domain.model.FavoriteSchedule
+import kekmech.ru.feature_schedule_favorite_api.domain.model.FavoriteSchedule
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleKey
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleResource
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleType

@@ -1,7 +1,7 @@
 package kekmech.ru.feature_app_settings_impl.presentation.screens.favorites.elm
 
 import androidx.compose.runtime.Immutable
-import kekmech.ru.feature_favorite_schedule_api.domain.model.FavoriteSchedule
+import kekmech.ru.feature_schedule_favorite_api.domain.model.FavoriteSchedule
 
 @Immutable
 internal data class FavoritesState(

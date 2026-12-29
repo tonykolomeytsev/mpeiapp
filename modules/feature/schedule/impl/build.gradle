@@ -38,7 +38,7 @@ dependencies {
     implementation(project(":feature_notes_api"))
     implementation(project(":feature_onboarding_api"))
     implementation(project(":feature_schedule_api"))
-    implementation(project(":feature_favorite_schedule_api"))
+    implementation(project(":feature_schedule_favorite_api"))
     implementation(project(":lib_app_lifecycle"))
 
     implementation(project(":lib_analytics_api"))

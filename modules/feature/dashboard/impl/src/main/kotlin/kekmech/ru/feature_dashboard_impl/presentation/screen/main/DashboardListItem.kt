@@ -2,7 +2,7 @@ package kekmech.ru.feature_dashboard_impl.presentation.screen.main
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
-import kekmech.ru.feature_favorite_schedule_api.domain.model.FavoriteSchedule
+import kekmech.ru.feature_schedule_favorite_api.domain.model.FavoriteSchedule
 import kekmech.ru.feature_notes_api.domain.model.Note
 import kekmech.ru.feature_schedule_api.domain.model.Classes
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleType

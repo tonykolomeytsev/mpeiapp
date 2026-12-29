@@ -25,7 +25,7 @@ dependencies {
     implementation(project(":feature_map_api"))
     implementation(project(":feature_notes_api"))
     implementation(project(":feature_schedule_api"))
-    implementation(project(":feature_favorite_schedule_api"))
+    implementation(project(":feature_schedule_favorite_api"))
     implementation(project(":feature_search_api"))
 
     implementation(project(":lib_analytics_android"))
