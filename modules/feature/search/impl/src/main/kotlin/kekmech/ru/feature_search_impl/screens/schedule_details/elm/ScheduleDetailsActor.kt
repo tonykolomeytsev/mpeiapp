@@ -10,6 +10,8 @@ import money.vivid.elmslie.core.store.Actor
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsCommand as Command
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsEvent as Event
 
+private const val ObserveSelectedScheduleKey = "ObserveSelectedSchedule"
+
 internal class ScheduleDetailsActor(
     private val scheduleRepository: ScheduleRepository,
     private val favoriteScheduleRepository: FavoriteScheduleRepository,
@@ -41,5 +43,17 @@ internal class ScheduleDetailsActor(
             is Command.RemoveFromFavorites -> actorFlow {
                 favoriteScheduleRepository.deleteFavorite(command.schedule)
             }.mapEvents({ Internal.RemoveFromFavoritesSuccess })
+
+            is Command.ObserveSelectedSchedule -> scheduleRepository
+                .observeSelectedSchedule()
+                .mapEvents(eventMapper = Internal::SelectedScheduleUpdated)
+                .switch(key = ObserveSelectedScheduleKey)
+
+            is Command.SetAsPrimary -> actorFlow {
+                scheduleRepository.setSelectedSchedule(command.schedule)
+            }.mapEvents(
+                eventMapper = { Internal.SetAsPrimarySuccess },
+                errorMapper = Internal::SetAsPrimaryFailure,
+            )
         }
 }

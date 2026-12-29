@@ -28,6 +28,24 @@ class GroupNumberFormatterTest : BehaviorSpec({
             val value = TextFieldValue("С-12-16", TextRange(3))
             formatter.format(value) shouldBe value
         }
+        Then("Replaces Latin homoglyphs and capitalizes faculty label") {
+            format("c-12-16") shouldBe TextFieldValue("С-12-16", TextRange(7))
+            format("A-12-16") shouldBe TextFieldValue("А-12-16", TextRange(7))
+        }
+        Then("Replaces Latin homoglyph in label modifier and lowercases it") {
+            format("C-12M-16") shouldBe TextFieldValue("С-12м-16", TextRange(8))
+        }
+        Then("Replaces Latin homoglyph and adds leading zero while moving cursor") {
+            format("a-6-") shouldBe TextFieldValue("А-06-", TextRange(5))
+        }
+        Then("Replaces Latin homoglyphs in room codes") {
+            format("M-200") shouldBe TextFieldValue("М-200", TextRange(5))
+            format("B-405") shouldBe TextFieldValue("В-405", TextRange(5))
+        }
+        Then("Leaves English words with non-homoglyph Latin letters untouched") {
+            val value = TextFieldValue("hello", TextRange(5))
+            formatter.format(value) shouldBe value
+        }
     }
     Given("Person name") {
         Then("Keeps it untouched") {
@@ -35,3 +53,4 @@ class GroupNumberFormatterTest : BehaviorSpec({
         }
     }
 })
+

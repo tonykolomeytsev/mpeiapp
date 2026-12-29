@@ -318,6 +318,7 @@
     <string name="search_filter_persons">Teachers</string>
     <string name="search_filter_rooms">Rooms</string>
 
+    <string name="search_schedule_details_title">Quick preview</string>
     <string name="search_schedule_details_classes_1">classes</string>
     <string name="search_schedule_details_classes_2_4">classes</string>
     <string name="search_schedule_details_classes_5_0">classes</string>
@@ -327,6 +328,7 @@
     <string name="search_schedule_details_next_week_description">%s next week</string>
     <string name="search_schedule_details_add_favorites">Add to favorites</string>
     <string name="search_schedule_details_remove_favorites">Remove from favorites</string>
+    <string name="search_schedule_details_set_primary">Set as primary</string>
 
     <string name="navigation_name_dashboard">Dashboard</string>
     <string name="navigation_name_schedule">Schedule</string>

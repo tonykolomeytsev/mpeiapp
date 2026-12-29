@@ -1,16 +1,11 @@
 package kekmech.ru.feature_dashboard_impl.data.repository
 
-import android.content.SharedPreferences
-import kekmech.ru.ext_shared_preferences.boolean
-
 /**
  * Remembers whether the user dismissed the "What's new" banner on the dashboard
  */
-internal class WhatsNewBannerRepository(
-    sharedPreferences: SharedPreferences,
-) {
+internal class WhatsNewBannerRepository {
 
-    private var isDismissed by sharedPreferences.boolean(IS_DISMISSED_KEY)
+    private var isDismissed = false // No "What's new" screen for this release
 
     fun isBannerVisible(): Boolean = !isDismissed
 

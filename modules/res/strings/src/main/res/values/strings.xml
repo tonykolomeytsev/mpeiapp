@@ -322,6 +322,7 @@
     <string name="search_filter_persons">Преподаватели</string>
     <string name="search_filter_rooms">Аудитории</string>
 
+    <string name="search_schedule_details_title">Быстрый просмотр</string>
     <string name="search_schedule_details_classes_1">пара</string>
     <string name="search_schedule_details_classes_2_4">пары</string>
     <string name="search_schedule_details_classes_5_0">пар</string>
@@ -331,6 +332,7 @@
     <string name="search_schedule_details_next_week_description">%s на следующей</string>
     <string name="search_schedule_details_add_favorites">Добавить в избранное</string>
     <string name="search_schedule_details_remove_favorites">Удалить из избранного</string>
+    <string name="search_schedule_details_set_primary">Сделать основным</string>
 
     <string name="navigation_name_dashboard">Главная</string>
     <string name="navigation_name_schedule">Расписание</string>

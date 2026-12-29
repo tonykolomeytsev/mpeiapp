@@ -5,10 +5,12 @@ import androidx.compose.runtime.remember
 import kekmech.ru.feature_map_api.MapFeatureLauncher
 import kekmech.ru.feature_schedule_ui.compose.ScheduleDaysAction
 import kekmech.ru.feature_search_impl.navigation.ScheduleDetailsScreenKey
+import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsEffect
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsEvent.Ui
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsStoreFactory
 import kekmech.ru.lib_analytics_android.Analytics
 import kekmech.ru.lib_analytics_android.ext.rememberScreenAnalytics
+import kekmech.ru.lib_elm_compose.EffectHandler
 import kekmech.ru.lib_elm_compose.ElmContent
 import kekmech.ru.lib_navigation.BottomTab
 import kekmech.ru.lib_navigation.BottomTabsSwitcher
@@ -28,7 +30,7 @@ internal fun ScheduleDetailsEntry(key: ScheduleDetailsScreenKey) {
     ElmContent(
         key = "ScheduleDetailsScreen",
         storeFactory = { storeFactory.create(searchResult = key.searchResult) },
-    ) { onAccept, state, _ ->
+    ) { onAccept, state, effects ->
         ScheduleDetailsScreen(
             ui = remember(state) { ScheduleDetailsUiConverter.map(state) },
             onAction = { action ->
@@ -37,6 +39,11 @@ internal fun ScheduleDetailsEntry(key: ScheduleDetailsScreenKey) {
                     is ScheduleDetailsAction.FavoritesClick -> {
                         analytics.sendClick("AddToFavorites")
                         onAccept(Ui.Click.Favorites)
+                    }
+
+                    is ScheduleDetailsAction.SetAsPrimaryClick -> {
+                        analytics.sendClick("SetAsPrimary")
+                        onAccept(Ui.Click.SetAsPrimary)
                     }
 
                     is ScheduleDetailsAction.WeekSelected -> {
@@ -59,6 +66,13 @@ internal fun ScheduleDetailsEntry(key: ScheduleDetailsScreenKey) {
                 }
             },
         )
+        EffectHandler(effects) { effect ->
+            when (effect) {
+                is ScheduleDetailsEffect.NavigateToScheduleTab -> {
+                    bottomTabsSwitcher.changeTab(BottomTab.SCHEDULE)
+                }
+            }
+        }
     }
 }
 

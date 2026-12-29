@@ -12,8 +12,9 @@ import java.time.LocalDate
  * @param selectedDate selected day, the week calendar and the days pager follow it
  * @param weekOffset offset of the selected week from the current one
  * @param dayPages pages of the days pager by week offset: the selected week and its neighbours
- * @param favoritesFab button adding the schedule to favorites or removing from them,
- * null while the favorites are loading
+ * @param isInFavorites whether the schedule is in favorites, null while favorites are loading
+ * @param setPrimaryFab button setting the schedule as primary, null while primary schedule is
+ * loading or when this schedule is already primary
  */
 internal data class ScheduleDetailsUi(
     val name: String,
@@ -21,7 +22,8 @@ internal data class ScheduleDetailsUi(
     val selectedDate: LocalDate,
     val weekOffset: Int,
     val dayPages: Map<Int, List<ScheduleDayPage>>,
-    val favoritesFab: ScheduleDetailsFavoritesFabUi?,
+    val isInFavorites: Boolean?,
+    val setPrimaryFab: ScheduleDetailsSetPrimaryFabUi?,
 )
 
 /**
@@ -33,11 +35,9 @@ internal data class ScheduleDetailsWeeksSummaryUi(
 )
 
 /**
- * @param isInFavorites whether the schedule is in favorites, the button removes it from them then
  * @param isVisible false while the classes are scrolled down, the hidden button is not clickable
  */
-internal data class ScheduleDetailsFavoritesFabUi(
-    val isInFavorites: Boolean,
+internal data class ScheduleDetailsSetPrimaryFabUi(
     val isVisible: Boolean,
 )
 
@@ -55,11 +55,11 @@ internal object ScheduleDetailsUiConverter {
             selectedDate = state.selectedDate,
             weekOffset = state.weekOffset,
             dayPages = mapDayPages(state),
-            favoritesFab = state.isInFavorites?.let { isInFavorites ->
-                ScheduleDetailsFavoritesFabUi(
-                    isInFavorites = isInFavorites,
-                    isVisible = state.isFavoritesFabVisible,
-                )
+            isInFavorites = state.isInFavorites,
+            setPrimaryFab = if (state.isPrimary == false) {
+                ScheduleDetailsSetPrimaryFabUi(isVisible = state.isSetPrimaryFabVisible)
+            } else {
+                null
             },
         )
 

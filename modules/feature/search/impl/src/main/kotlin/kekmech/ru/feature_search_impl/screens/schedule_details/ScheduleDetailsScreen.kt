@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -79,6 +81,7 @@ private val SummaryPlaceholderVerticalPadding = 2.dp
 internal sealed interface ScheduleDetailsAction {
     data object BackClick : ScheduleDetailsAction
     data object FavoritesClick : ScheduleDetailsAction
+    data object SetAsPrimaryClick : ScheduleDetailsAction
 
     /**
      * The user swiped the week calendar to the week with the [weekOffset]
@@ -104,7 +107,7 @@ internal sealed interface ScheduleDetailsAction {
  * Schedule found by the search, browsed like the Schedule tab: the name in the top app bar,
  * the classes summary of this and next weeks under it, the endless week calendar below,
  * and the classes of the selected week day by day in the pager at the bottom.
- * The FAB adds the schedule to favorites or removes it from them.
+ * The top bar star toggles favorites, and the FAB sets the schedule as primary when it isn't already.
  *
  * @param ui what to show, see [ScheduleDetailsUiConverter]
  * @param onAction called on the user actions
@@ -128,7 +131,23 @@ internal fun ScheduleDetailsScreen(
                 navigationIcon = {
                     BackIconButton { onAction(ScheduleDetailsAction.BackClick) }
                 },
-                title = "Быстрый просмотр",
+                title = stringResource(Strings.search_schedule_details_title),
+                actions = ui.isInFavorites?.let { isInFavorites ->
+                    {
+                        val (iconRes, contentDescriptionRes) = if (isInFavorites) {
+                            R.drawable.ic_star_black_18dp to
+                                Strings.search_schedule_details_remove_favorites
+                        } else {
+                            R.drawable.ic_star_outline_black_18dp to
+                                Strings.search_schedule_details_add_favorites
+                        }
+                        ActionIconButton(
+                            painter = painterResource(iconRes),
+                            contentDescription = stringResource(contentDescriptionRes),
+                            onClick = { onAction(ScheduleDetailsAction.FavoritesClick) },
+                        )
+                    }
+                },
                 showScrim = false,
             )
             Column(
@@ -145,17 +164,16 @@ internal fun ScheduleDetailsScreen(
                         onAction = { onAction(ScheduleDetailsAction.Days(it)) },
                         // Notes are attached to the selected schedule only, the found one has nothing to open
                         isClassesClickable = false,
-                        bottomPadding = DaysBottomPadding,
+                        bottomPadding = if (ui.setPrimaryFab != null) DaysBottomPadding else 0.dp,
                     )
                     HeaderShadow()
                 }
             }
         }
-        ui.favoritesFab?.let { fab ->
-            FavoritesFab(
-                isInFavorites = fab.isInFavorites,
+        ui.setPrimaryFab?.let { fab ->
+            SetAsPrimaryFab(
                 isVisible = fab.isVisible,
-                onClick = { onAction(ScheduleDetailsAction.FavoritesClick) },
+                onClick = { onAction(ScheduleDetailsAction.SetAsPrimaryClick) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
@@ -290,13 +308,13 @@ private fun HeaderShadow() {
 }
 
 /**
- * Adds the schedule to favorites or removes it from them, styled like the navigation FAB of the Schedule tab.
+ * Sets the previewed schedule as the user's primary schedule, styled like the navigation FAB
+ * of the Schedule tab.
  *
  * @param isVisible the button fades out when false and doesn't react to clicks while hidden
  */
 @Composable
-private fun FavoritesFab(
-    isInFavorites: Boolean,
+private fun SetAsPrimaryFab(
     isVisible: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -304,24 +322,19 @@ private fun FavoritesFab(
     val alpha by animateFloatAsState(
         targetValue = if (isVisible) 1f else 0f,
         animationSpec = tween(FAB_ANIMATION_DURATION_MS),
-        label = "FavoritesFabAlpha",
+        label = "SetAsPrimaryFabAlpha",
     )
-    val (textRes, iconRes) = if (isInFavorites) {
-        Strings.search_schedule_details_remove_favorites to R.drawable.ic_star_black_18dp
-    } else {
-        Strings.search_schedule_details_add_favorites to R.drawable.ic_star_outline_black_18dp
-    }
     ExtendedFloatingActionButton(
         text = {
             Text(
-                text = stringResource(textRes).uppercase(),
+                text = stringResource(Strings.search_schedule_details_set_primary).uppercase(),
                 style = MpeixTheme.typography.titleSmall,
                 maxLines = 1,
             )
         },
         icon = {
             Icon(
-                painter = painterResource(iconRes),
+                imageVector = Icons.Rounded.Check,
                 contentDescription = null,
                 modifier = Modifier.size(FabIconSize),
             )
@@ -332,8 +345,8 @@ private fun FavoritesFab(
             .height(FabHeight)
             .alpha(alpha)
             .then(if (isVisible) Modifier else Modifier.semantics { hideFromAccessibility() }),
-        containerColor = MpeixTheme.palette.secondary,
-        contentColor = MpeixTheme.palette.onSecondary,
+        containerColor = MpeixTheme.palette.primary,
+        contentColor = MpeixTheme.palette.onPrimary,
         shape = CircleShape,
     )
 }
@@ -380,7 +393,8 @@ private val PreviewUi = ScheduleDetailsUi(
     selectedDate = PreviewToday,
     weekOffset = 0,
     dayPages = mapOf(0 to PreviewDayPages),
-    favoritesFab = ScheduleDetailsFavoritesFabUi(isInFavorites = false, isVisible = true),
+    isInFavorites = false,
+    setPrimaryFab = ScheduleDetailsSetPrimaryFabUi(isVisible = true),
 )
 
 @PreviewLightDark
@@ -393,14 +407,12 @@ private fun ScheduleDetailsScreenPreview() {
 
 @PreviewLightDark
 @Composable
-private fun ScheduleDetailsScreenInFavoritesPreview() {
+private fun ScheduleDetailsScreenPrimaryAndFavoritePreview() {
     MpeixPreview {
         ScheduleDetailsScreen(
             ui = PreviewUi.copy(
-                favoritesFab = ScheduleDetailsFavoritesFabUi(
-                    isInFavorites = true,
-                    isVisible = true
-                ),
+                isInFavorites = true,
+                setPrimaryFab = null,
             ),
             onAction = {},
             today = PreviewToday,
@@ -413,7 +425,12 @@ private fun ScheduleDetailsScreenInFavoritesPreview() {
 private fun ScheduleDetailsScreenLoadingPreview() {
     MpeixPreview {
         ScheduleDetailsScreen(
-            ui = PreviewUi.copy(weeksSummary = null, dayPages = emptyMap(), favoritesFab = null),
+            ui = PreviewUi.copy(
+                weeksSummary = null,
+                dayPages = emptyMap(),
+                isInFavorites = null,
+                setPrimaryFab = null,
+            ),
             onAction = {},
             today = PreviewToday,
         )

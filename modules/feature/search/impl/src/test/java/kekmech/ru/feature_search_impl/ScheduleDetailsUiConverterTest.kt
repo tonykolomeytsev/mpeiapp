@@ -22,7 +22,7 @@ import kekmech.ru.feature_schedule_ui.compose.ParallelClassesUi
 import kekmech.ru.feature_schedule_ui.compose.ScheduleDayItem
 import kekmech.ru.feature_schedule_ui.compose.ScheduleDayPagesConverter
 import kekmech.ru.feature_search_impl.screens.schedule_details.ClassesCountForm
-import kekmech.ru.feature_search_impl.screens.schedule_details.ScheduleDetailsFavoritesFabUi
+import kekmech.ru.feature_search_impl.screens.schedule_details.ScheduleDetailsSetPrimaryFabUi
 import kekmech.ru.feature_search_impl.screens.schedule_details.ScheduleDetailsUiConverter
 import kekmech.ru.feature_search_impl.screens.schedule_details.ScheduleDetailsWeeksSummaryUi
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsState
@@ -43,8 +43,9 @@ class ScheduleDetailsUiConverterTest : BehaviorSpec({
             Then("Check the name is shown right away") {
                 ui.name shouldBe SEARCH_RESULT.name
             }
-            Then("Check favorites and the weeks summary are loading") {
-                ui.favoritesFab.shouldBeNull()
+            Then("Check favorites, primary FAB, and the weeks summary are loading") {
+                ui.isInFavorites.shouldBeNull()
+                ui.setPrimaryFab.shouldBeNull()
                 ui.weeksSummary.shouldBeNull()
             }
             Then("Check the next week is shown as loading") {
@@ -61,11 +62,13 @@ class ScheduleDetailsUiConverterTest : BehaviorSpec({
             ),
             selectedDate = THIS_MONDAY,
             isInFavorites = true,
+            isPrimary = true,
         )
         When("Map state") {
             val ui = ScheduleDetailsUiConverter.map(state)
-            Then("Check the favorites button removes the schedule from favorites") {
-                ui.favoritesFab shouldBe ScheduleDetailsFavoritesFabUi(isInFavorites = true, isVisible = true)
+            Then("Check favorites star is filled and set-primary FAB is hidden when already primary") {
+                ui.isInFavorites shouldBe true
+                ui.setPrimaryFab.shouldBeNull()
             }
             Then("Check classes counts of each week") {
                 ui.weeksSummary shouldBe ScheduleDetailsWeeksSummaryUi(thisWeekClassesCount = 3, nextWeekClassesCount = 0)
@@ -92,7 +95,8 @@ class ScheduleDetailsUiConverterTest : BehaviorSpec({
             observeErrors = mapOf(1 to ERROR),
             selectedDate = THIS_MONDAY,
             isInFavorites = false,
-            isFavoritesFabVisible = false,
+            isPrimary = false,
+            isSetPrimaryFabVisible = false,
         )
         When("Map state") {
             val ui = ScheduleDetailsUiConverter.map(state)
@@ -102,8 +106,23 @@ class ScheduleDetailsUiConverterTest : BehaviorSpec({
             Then("Check the failed week shows the error") {
                 ui.dayPages.getValue(1).first().items shouldBe listOf(ScheduleDayItem.Error(ERROR))
             }
-            Then("Check the favorites button is hidden") {
-                ui.favoritesFab.shouldNotBeNull().isVisible shouldBe false
+            Then("Check the set-primary button is hidden while scrolled down") {
+                ui.isInFavorites shouldBe false
+                ui.setPrimaryFab shouldBe ScheduleDetailsSetPrimaryFabUi(isVisible = false)
+            }
+        }
+    }
+    Given("Schedule is not primary and not scrolled") {
+        val state = ScheduleDetailsState(
+            searchResult = SEARCH_RESULT,
+            selectedDate = THIS_MONDAY,
+            isPrimary = false,
+            isSetPrimaryFabVisible = true,
+        )
+        When("Map state") {
+            val ui = ScheduleDetailsUiConverter.map(state)
+            Then("Check the set-primary button is visible") {
+                ui.setPrimaryFab.shouldNotBeNull().isVisible shouldBe true
             }
         }
     }

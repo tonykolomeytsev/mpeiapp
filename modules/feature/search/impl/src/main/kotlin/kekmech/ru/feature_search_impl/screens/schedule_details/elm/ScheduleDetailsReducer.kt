@@ -1,5 +1,6 @@
 package kekmech.ru.feature_search_impl.screens.schedule_details.elm
 
+import kekmech.ru.feature_schedule_api.domain.model.SelectedSchedule
 import kekmech.ru.feature_schedule_favorite_api.domain.model.FavoriteSchedule
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsEvent.Internal
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsEvent.Ui
@@ -59,6 +60,22 @@ internal class ScheduleDetailsReducer :
                     favoriteSchedule = event.schedule,
                 )
             }
+
+            is Internal.SelectedScheduleUpdated -> state {
+                copy(
+                    isPrimary = event.schedule.name == searchResult.name &&
+                        event.schedule.type == searchResult.type,
+                )
+            }
+
+            is Internal.SetAsPrimarySuccess -> {
+                state { copy(isPrimary = true, isSetPrimaryUpdating = false) }
+                effects { +Effect.NavigateToScheduleTab }
+            }
+
+            is Internal.SetAsPrimaryFailure -> state {
+                copy(isSetPrimaryUpdating = false)
+            }
         }
     }
 
@@ -71,6 +88,7 @@ internal class ScheduleDetailsReducer :
                     +observeSchedule(weekOffset = 0)
                     +observeSchedule(weekOffset = 1)
                     +Command.GetFavorites
+                    +Command.ObserveSelectedSchedule
                 }
             }
 
@@ -84,17 +102,17 @@ internal class ScheduleDetailsReducer :
                         selectedDate = selectedDate
                             .plusWeeks(event.weekOffset.toLong() - weekOffset)
                             .plusDays(event.dayOfWeek.toLong() - selectedDate.dayOfWeek.value),
-                        isFavoritesFabVisible = true,
+                        isSetPrimaryFabVisible = true,
                     )
                 }
                 if (isAnotherWeek) commands { +observeSchedule(event.weekOffset) }
             }
 
-            is Ui.Action.ClassesScrolled -> state { copy(isFavoritesFabVisible = event.dy <= 0) }
+            is Ui.Action.ClassesScrolled -> state { copy(isSetPrimaryFabVisible = event.dy <= 0) }
             is Ui.Click.Day -> state {
                 copy(
                     selectedDate = event.date,
-                    isFavoritesFabVisible = true,
+                    isSetPrimaryFabVisible = true,
                 )
             }
 
@@ -116,6 +134,16 @@ internal class ScheduleDetailsReducer :
                 } else {
                     commands { +Command.RemoveFromFavorites(favoriteSchedule) }
                 }
+            }
+
+            is Ui.Click.SetAsPrimary -> {
+                if (state.isPrimary != false || state.isSetPrimaryUpdating) return
+                state { copy(isSetPrimaryUpdating = true) }
+                val schedule = SelectedSchedule(
+                    name = state.searchResult.name,
+                    type = state.scheduleType,
+                )
+                commands { +Command.SetAsPrimary(schedule) }
             }
         }
     }
