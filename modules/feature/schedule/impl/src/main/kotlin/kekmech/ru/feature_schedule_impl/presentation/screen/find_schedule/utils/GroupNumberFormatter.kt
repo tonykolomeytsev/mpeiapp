@@ -2,12 +2,14 @@ package kekmech.ru.feature_schedule_impl.presentation.screen.find_schedule.utils
 
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import kekmech.ru.feature_schedule_impl.domain.normalizeLatinHomoglyphs
 
 private val LabelModifierPattern = "[а-яА-Я]+-[0-9]+([а-яА-Я])+(-[0-9]+)?".toRegex()
 private val SingleDigitGroupNumberPattern = "[а-яА-Я]+-([0-9])[а-яА-Я]*-([0-9]+)?".toRegex()
 
 /**
  * Normalizes group number while user is typing:
+ * - replaces Latin homoglyphs with Cyrillic: `C-12-16` -> `С-12-16`
  * - capitalizes faculty label: `с-12-16` -> `С-12-16`
  * - lowercases label modifiers: `С-12М-16` -> `С-12м-16`
  * - adds leading zero to course number: `С-6-` -> `С-06-`
@@ -18,6 +20,7 @@ internal class GroupNumberFormatter(facultyLabels: List<String>) {
 
     fun format(value: TextFieldValue): TextFieldValue {
         val modifiedString = ModifiedString(value.text)
+            .let(::replaceLatinHomoglyphs)
             .let(::capitalizeFacultyLabel)
             .let(::lowerCaseForLabelModifiers)
             .let(::doubleDigitGroupNumber)
@@ -31,6 +34,9 @@ internal class GroupNumberFormatter(facultyLabels: List<String>) {
             ),
         )
     }
+
+    private fun replaceLatinHomoglyphs(s: ModifiedString): ModifiedString =
+        s.copy(string = normalizeLatinHomoglyphs(s.string))
 
     private fun capitalizeFacultyLabel(s: ModifiedString): ModifiedString {
         return facultyLabels
