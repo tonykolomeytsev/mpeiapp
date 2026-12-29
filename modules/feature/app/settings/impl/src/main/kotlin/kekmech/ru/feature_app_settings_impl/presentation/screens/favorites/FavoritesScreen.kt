@@ -22,11 +22,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -128,23 +123,12 @@ private fun DeleteFavoriteDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val dialogState = rememberAlertDialogState(dialogVisible = favorite != null)
-    // Keeps the schedule name in the text while the dialog fades out
-    var lastFavorite by remember { mutableStateOf(favorite) }
-    LaunchedEffect(favorite) {
-        if (favorite != null) {
-            lastFavorite = favorite
-            dialogState.showDialog()
-        } else {
-            dialogState.hideDialog()
-        }
-    }
-    val name = lastFavorite?.name.orEmpty()
+    if (favorite == null) return
     AlertDialog(
         onDismissRequest = onDismiss,
-        state = dialogState,
+        state = rememberAlertDialogState(dialogVisible = true),
         title = stringResource(Strings.favorites_delete_title),
-        text = stringResource(Strings.favorites_delete_text, name),
+        text = stringResource(Strings.favorites_delete_text, favorite.name),
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(stringResource(Strings.favorites_delete_confirm))
