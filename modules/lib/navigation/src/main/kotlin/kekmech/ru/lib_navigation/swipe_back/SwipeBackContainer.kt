@@ -44,8 +44,7 @@ private const val SWIPE_BACK_CANCEL_DURATION_MS = 180
  * so horizontal pagers, scrollable rows, vertical lists, and swipe-to-delete items keep priority;
  * once swipe-back locks, it switches to [PointerEventPass.Initial] to cancel pending child clicks.
  *
- * Individual destinations can opt out statically via [swipeBackDisabled] or dynamically via
- * [DisableSwipeBack].
+ * Individual destinations can opt out dynamically via [DisableSwipeBack].
  */
 @Composable
 public fun SwipeBackContainer(
@@ -101,6 +100,8 @@ private suspend fun PointerInputScope.detectSwipeBackGestures(
                     requireUnconsumed = false,
                     pass = PointerEventPass.Main,
                 )
+                // Guard against starting a second gesture while a previous cancel animation is
+                // still running in cancelScope, even if dispatcher.transitionState already reset
                 if (activeSession || !canStart()) return@awaitEachGesture
                 val velocityTracker = VelocityTracker().apply {
                     addPosition(down.uptimeMillis, down.position)
