@@ -98,7 +98,7 @@ abstract class Robot(protected val compose: AndroidComposeTestRule<*, MainActivi
         hasText(string(text).uppercase()) and hasClickAction()
 
     /**
-     * Tab of the bottom navigation bar with the [label] (see `MainTabsNavEntryDecorator`)
+     * Tab of the bottom navigation bar with the [label] (see `MainTabsSceneStrategy`)
      */
     protected fun bottomTab(@StringRes label: Int): SemanticsMatcher =
         hasText(string(label)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab)

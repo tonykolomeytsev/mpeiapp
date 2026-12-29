@@ -7,7 +7,7 @@ import kekmech.ru.res_strings.R.string as Strings
 /**
  * # MainTabsRobot
  *
- * Bottom navigation bar of the main screen (see `MainTabsNavEntryDecorator`).
+ * Bottom navigation bar of the main screen (see `MainTabsSceneStrategy`).
  * The main screen opens on the dashboard tab.
  */
 class MainTabsRobot(compose: AndroidComposeTestRule<*, MainActivity>) : Robot(compose) {

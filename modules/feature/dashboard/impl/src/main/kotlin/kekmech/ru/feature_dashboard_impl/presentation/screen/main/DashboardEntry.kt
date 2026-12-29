@@ -28,9 +28,9 @@ import kotlinx.coroutines.flow.map
 import org.koin.compose.koinInject
 import kekmech.ru.res_strings.R.string as Strings
 
-private const val NOTES_LIST_RESULT_KEY = "NOTES_LIST_RESULT_KEY"
-private const val EDIT_NOTE_RESULT_KEY = "EDIT_NOTE_RESULT_KEY"
-private const val FIND_GROUP_RESULT_KEY = "FIND_GROUP_RESULT_KEY"
+private const val NOTES_LIST_RESULT_KEY = "DASHBOARD_NOTES_LIST_RESULT_KEY"
+private const val EDIT_NOTE_RESULT_KEY = "DASHBOARD_EDIT_NOTE_RESULT_KEY"
+private const val FIND_GROUP_RESULT_KEY = "DASHBOARD_FIND_GROUP_RESULT_KEY"
 
 @Composable
 internal fun DashboardEntry() {

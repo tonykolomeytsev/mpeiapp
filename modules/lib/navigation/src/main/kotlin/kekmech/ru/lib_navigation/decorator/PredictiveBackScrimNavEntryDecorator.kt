@@ -3,6 +3,7 @@ package kekmech.ru.lib_navigation.decorator
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -67,7 +68,7 @@ public fun rememberPredictiveBackScrimNavEntryDecorator(
 }
 
 @Composable
-private fun PredictiveBackScrimContainer(
+public fun PredictiveBackScrimContainer(
     canDrawScrim: () -> Boolean,
     content: @Composable () -> Unit,
 ) {
@@ -92,7 +93,14 @@ private fun PredictiveBackScrimContainer(
     }
     SideEffect { wasPredictiveReveal.value = isPredictiveReveal }
     val scrimAlpha = transition.animateFloat(
-        transitionSpec = { tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing) },
+        // Use snap() when not in predictive back so instant transitions aren't stretched to 220ms
+        transitionSpec = {
+            if (isPredictiveReveal) {
+                tween(PREDICTIVE_BACK_DURATION_MS, easing = LinearEasing)
+            } else {
+                snap()
+            }
+        },
         label = "PredictiveBackScrimAlpha",
     ) { state ->
         if (state == EnterExitState.PreEnter && isPredictiveReveal) {

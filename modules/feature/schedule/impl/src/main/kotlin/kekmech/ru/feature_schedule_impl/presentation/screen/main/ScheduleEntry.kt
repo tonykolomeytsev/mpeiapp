@@ -20,7 +20,7 @@ import kekmech.ru.lib_elm_compose.EffectHandler
 import kekmech.ru.lib_elm_compose.ElmContent
 import org.koin.compose.koinInject
 
-private const val NOTES_LIST_RESULT_KEY = "NOTES_LIST_RESULT_KEY"
+private const val NOTES_LIST_RESULT_KEY = "SCHEDULE_NOTES_LIST_RESULT_KEY"
 private const val LUNCH_MAP_DEEPLINK = "mpeix://map?tab=FOOD"
 
 @Composable

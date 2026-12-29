@@ -1,8 +1,10 @@
 package kekmech.ru.feature_dashboard_impl.presentation.screen.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,7 +15,7 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -112,16 +114,14 @@ internal fun DashboardScreen(
 
     val bottomNavBarPadding = LocalBottomNavBarPadding.current
     val headerTopPadding = if (LocalIsCompactHeight.current) 0.dp else 12.dp
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = MpeixTheme.palette.surface,
-        contentColor = MpeixTheme.palette.onSurface,
-        contentWindowInsets = WindowInsets.safeSystemBars,
-    ) { innerPadding ->
+    val innerPadding = WindowInsets.safeSystemBars.asPaddingValues()
+    CompositionLocalProvider(LocalContentColor provides MpeixTheme.palette.onSurface) {
         PullToRefreshBox(
             isRefreshing = state.isLoading,
             onRefresh = { onAction(DashboardAction.Refresh) },
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MpeixTheme.palette.surface),
             state = pullToRefreshState,
             indicator = {
                 PullToRefreshDefaults.Indicator(

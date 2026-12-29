@@ -18,6 +18,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -25,6 +26,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.runtime.result.LocalResultEventBus
+import androidx.navigation3.runtime.result.rememberResultEventBus
 import androidx.navigation3.runtime.result.rememberResultEventBusNavEntryDecorator
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.ui.NavDisplay
@@ -39,7 +42,7 @@ import kekmech.ru.lib_navigation.bottomTab
 import kekmech.ru.lib_navigation.decorator.PREDICTIVE_BACK_DURATION_MS
 import kekmech.ru.lib_navigation.decorator.rememberPredictiveBackScrimNavEntryDecorator
 import kekmech.ru.lib_navigation.swipe_back.SwipeBackContainer
-import kekmech.ru.mpeiapp.ui.main.rememberMainTabsNavEntryDecorator
+import kekmech.ru.mpeiapp.ui.main.rememberMainTabsSceneStrategy
 import kekmech.ru.ui_theme.theme.MpeixTheme
 
 // Telegram Android-style short horizontal shift + alpha for forward and pop transitions
@@ -71,12 +74,24 @@ fun App(
         }
     }
     val bottomSheetStrategy = remember { BottomSheetSceneStrategy<ScreenKey>() }
+    val resultEventBus = rememberResultEventBus()
+    val saveableStateHolder = rememberSaveableStateHolder()
+    val canDrawScrim = { router.backStack.lastOrNull() !is TabScreenKey }
+    val mainTabsStrategy = rememberMainTabsSceneStrategy(
+        backStack = router.backStack,
+        entryProvider = entryProvider,
+        saveableStateHolder = saveableStateHolder,
+        canDrawScrim = canDrawScrim,
+    )
     val keyboardController = LocalSoftwareKeyboardController.current
     var activeBottomSheetCount by remember { mutableIntStateOf(0) }
     // The only theme of the app's screens: they don't wrap themselves in MpeixTheme.
     // It also covers scenes drawn outside of the screens, e.g. the bottom sheet container
     MpeixTheme {
-        CompositionLocalProvider(LocalRouter provides router) {
+        CompositionLocalProvider(
+            LocalRouter provides router,
+            LocalResultEventBus provides resultEventBus,
+        ) {
             SwipeBackContainer(
                 enabled = {
                     router.backStack.size > 1 &&
@@ -95,19 +110,17 @@ fun App(
                         rememberSaveableStateHolderNavEntryDecorator(),
                         rememberViewModelStoreNavEntryDecorator(),
                         // Screens pass results to each other through LocalResultEventBus
-                        rememberResultEventBusNavEntryDecorator(),
-                        // Placed before MainTabs so the dim scrim covers FloatingNavBar/NavRail too
+                        rememberResultEventBusNavEntryDecorator(resultEventBus),
                         rememberPredictiveBackScrimNavEntryDecorator(
-                            canDrawScrim = { router.backStack.lastOrNull() !is TabScreenKey },
+                            canDrawScrim = canDrawScrim,
                             onBottomSheetActiveChange = { isActive ->
                                 val delta = if (isActive) 1 else -1
                                 activeBottomSheetCount = (activeBottomSheetCount + delta).coerceAtLeast(0)
                             },
                         ),
-                        rememberMainTabsNavEntryDecorator(),
                         rememberSystemNavBarScrimNavEntryDecorator(),
                     ),
-                    sceneStrategies = listOf(bottomSheetStrategy),
+                    sceneStrategies = listOf(bottomSheetStrategy, mainTabsStrategy),
                     transitionSpec = { forwardScreenTransition() },
                     popTransitionSpec = { popScreenTransition() },
                     // Swipe edge is ignored: closing screen always slides to the right, whichever edge the gesture starts from
