@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -42,6 +43,9 @@ private const val SWIPE_BACK_CANCEL_DURATION_MS = 180
  * while `NavDisplay` slides the closing screen. Children run first on [PointerEventPass.Main],
  * so horizontal pagers, scrollable rows, vertical lists, and swipe-to-delete items keep priority;
  * once swipe-back locks, it switches to [PointerEventPass.Initial] to cancel pending child clicks.
+ *
+ * Individual destinations can opt out statically via [swipeBackDisabled] or dynamically via
+ * [DisableSwipeBack].
  */
 @Composable
 public fun SwipeBackContainer(
@@ -52,6 +56,7 @@ public fun SwipeBackContainer(
 ) {
     val dispatcher = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
     val directInput = remember { DirectNavigationEventInput() }
+    val controller = remember { SwipeBackController() }
     DisposableEffect(dispatcher, directInput) {
         dispatcher?.addInput(directInput)
         onDispose { dispatcher?.removeInput(directInput) }
@@ -63,19 +68,21 @@ public fun SwipeBackContainer(
         SWIPE_BACK_FLING_VELOCITY_THRESHOLD_DP.dp.toPx()
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .pointerInput(dispatcher, directInput, flingVelocityThresholdPxPerSec) {
-                detectSwipeBackGestures(
-                    canStart = { canStartSwipeBack(dispatcher, currentEnabled) },
-                    flingVelocityThresholdPxPerSec = flingVelocityThresholdPxPerSec,
-                    directInput = directInput,
-                    onSwipeStart = { currentOnSwipeStart() },
-                )
-            },
-    ) {
-        content()
+    CompositionLocalProvider(LocalSwipeBackController provides controller) {
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .pointerInput(dispatcher, directInput, controller, flingVelocityThresholdPxPerSec) {
+                    detectSwipeBackGestures(
+                        canStart = { canStartSwipeBack(dispatcher, controller, currentEnabled) },
+                        flingVelocityThresholdPxPerSec = flingVelocityThresholdPxPerSec,
+                        directInput = directInput,
+                        onSwipeStart = { currentOnSwipeStart() },
+                    )
+                },
+        ) {
+            content()
+        }
     }
 }
 
@@ -133,9 +140,10 @@ private suspend fun PointerInputScope.detectSwipeBackGestures(
 
 private fun canStartSwipeBack(
     dispatcher: NavigationEventDispatcher?,
+    controller: SwipeBackController,
     enabled: () -> Boolean,
 ): Boolean {
-    if (dispatcher == null || !enabled()) return false
+    if (dispatcher == null || !controller.isEnabled || !enabled()) return false
     return dispatcher.transitionState.value !is NavigationEventTransitionState.InProgress
 }
 
