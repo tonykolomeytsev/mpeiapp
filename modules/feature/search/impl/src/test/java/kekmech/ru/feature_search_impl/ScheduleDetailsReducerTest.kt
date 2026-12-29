@@ -16,7 +16,9 @@ import kekmech.ru.feature_schedule_api.domain.model.ScheduleRefreshState
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleResource
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleType
 import kekmech.ru.feature_schedule_api.domain.model.SearchResult
+import kekmech.ru.feature_schedule_api.domain.model.SelectedSchedule
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsCommand
+import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsEffect
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsEvent.Internal
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsEvent.Ui
 import kekmech.ru.feature_search_impl.screens.schedule_details.elm.ScheduleDetailsReducer
@@ -37,22 +39,23 @@ class ScheduleDetailsReducerTest : BehaviorSpec({
             Then("Check effects") {
                 effects.shouldBeEmpty()
             }
-            Then("Check this and next weeks and the favorites are loaded") {
+            Then("Check this and next weeks, favorites, and primary schedule are loaded") {
                 actions.shouldContainExactly(
                     observeSchedule(0),
                     observeSchedule(1),
                     ScheduleDetailsCommand.GetFavorites,
+                    ScheduleDetailsCommand.ObserveSelectedSchedule,
                 )
             }
         }
         When("Wish.Click.Day") {
             val (state, effects, actions) = reducer.reduce(
                 Ui.Click.Day(TUESDAY.plusDays(2)),
-                givenState.copy(isFavoritesFabVisible = false),
+                givenState.copy(isSetPrimaryFabVisible = false),
             )
             Then("Check state") {
                 state.selectedDate shouldBe TUESDAY.plusDays(2)
-                state.isFavoritesFabVisible.shouldBeTrue()
+                state.isSetPrimaryFabVisible.shouldBeTrue()
             }
             Then("Check effects") {
                 effects.shouldBeEmpty()
@@ -85,12 +88,12 @@ class ScheduleDetailsReducerTest : BehaviorSpec({
         When("Wish.Action.PageChanged (same week)") {
             val (state, effects, actions) = reducer.reduce(
                 Ui.Action.PageChanged(weekOffset = 0, dayOfWeek = 4),
-                givenState.copy(isFavoritesFabVisible = false),
+                givenState.copy(isSetPrimaryFabVisible = false),
             )
             Then("Check Thursday is selected") {
                 state.weekOffset shouldBe 0
                 state.selectedDate shouldBe TUESDAY.plusDays(2)
-                state.isFavoritesFabVisible.shouldBeTrue()
+                state.isSetPrimaryFabVisible.shouldBeTrue()
             }
             Then("Check effects") {
                 effects.shouldBeEmpty()
@@ -127,17 +130,17 @@ class ScheduleDetailsReducerTest : BehaviorSpec({
         }
         When("Wish.Action.ClassesScrolled (scrolled down)") {
             val (state, _, _) = reducer.reduce(Ui.Action.ClassesScrolled(10), givenState)
-            Then("Check the favorites button hides") {
-                state.isFavoritesFabVisible.shouldBeFalse()
+            Then("Check the set-primary button hides") {
+                state.isSetPrimaryFabVisible.shouldBeFalse()
             }
         }
         When("Wish.Action.ClassesScrolled (scrolled up)") {
             val (state, _, _) = reducer.reduce(
                 Ui.Action.ClassesScrolled(-10),
-                givenState.copy(isFavoritesFabVisible = false),
+                givenState.copy(isSetPrimaryFabVisible = false),
             )
-            Then("Check the favorites button shows") {
-                state.isFavoritesFabVisible.shouldBeTrue()
+            Then("Check the set-primary button shows") {
+                state.isSetPrimaryFabVisible.shouldBeTrue()
             }
         }
         When("Wish.Click.Favorites") {
@@ -244,6 +247,37 @@ class ScheduleDetailsReducerTest : BehaviorSpec({
                 actions.shouldBeEmpty()
             }
         }
+        When("News.SelectedScheduleUpdated (same schedule)") {
+            val (state, effects, actions) = reducer.reduce(
+                Internal.SelectedScheduleUpdated(SELECTED_SAME),
+                givenState,
+            )
+            Then("Check marked as primary") {
+                state.isPrimary shouldBe true
+                effects.shouldBeEmpty()
+                actions.shouldBeEmpty()
+            }
+        }
+        When("News.SelectedScheduleUpdated (different schedule)") {
+            val (state, effects, actions) = reducer.reduce(
+                Internal.SelectedScheduleUpdated(SELECTED_OTHER),
+                givenState,
+            )
+            Then("Check marked as not primary") {
+                state.isPrimary shouldBe false
+                effects.shouldBeEmpty()
+                actions.shouldBeEmpty()
+            }
+        }
+        When("News.SelectedScheduleUpdated (same name, different type)") {
+            val (state, _, _) = reducer.reduce(
+                Internal.SelectedScheduleUpdated(SelectedSchedule(SEARCH_RESULT.name, ScheduleType.GROUP)),
+                givenState,
+            )
+            Then("Check not primary when type differs") {
+                state.isPrimary shouldBe false
+            }
+        }
     }
     Given("Initial state, Saturday") {
         val givenState = STATE.copy(selectedDate = THIS_MONDAY.plusDays(5))
@@ -253,11 +287,12 @@ class ScheduleDetailsReducerTest : BehaviorSpec({
                 state.selectedDate shouldBe NEXT_MONDAY
                 state.weekOffset shouldBe 1
             }
-            Then("Check this and next weeks and the favorites are loaded") {
+            Then("Check this and next weeks, favorites, and primary schedule are loaded") {
                 actions.shouldContainExactly(
                     observeSchedule(0),
                     observeSchedule(1),
                     ScheduleDetailsCommand.GetFavorites,
+                    ScheduleDetailsCommand.ObserveSelectedSchedule,
                 )
             }
         }
@@ -340,6 +375,57 @@ class ScheduleDetailsReducerTest : BehaviorSpec({
             }
         }
     }
+    Given("Schedule is not primary") {
+        val givenState = STATE.copy(isPrimary = false)
+        When("Wish.Click.SetAsPrimary") {
+            val (state, effects, actions) = reducer.reduce(Ui.Click.SetAsPrimary, givenState)
+            Then("Check set-primary command is dispatched") {
+                state.isSetPrimaryUpdating shouldBe true
+                effects.shouldBeEmpty()
+                actions.shouldContainExactly(ScheduleDetailsCommand.SetAsPrimary(SELECTED_SAME))
+            }
+        }
+    }
+    Given("Schedule is already primary") {
+        val givenState = STATE.copy(isPrimary = true)
+        When("Wish.Click.SetAsPrimary") {
+            val (state, effects, actions) = reducer.reduce(Ui.Click.SetAsPrimary, givenState)
+            Then("Check click is ignored") {
+                state shouldBe givenState
+                effects.shouldBeEmpty()
+                actions.shouldBeEmpty()
+            }
+        }
+    }
+    Given("Set as primary is in progress") {
+        val givenState = STATE.copy(isPrimary = false, isSetPrimaryUpdating = true)
+        When("Wish.Click.SetAsPrimary") {
+            val (state, effects, actions) = reducer.reduce(Ui.Click.SetAsPrimary, givenState)
+            Then("Check repeated click is ignored") {
+                state shouldBe givenState
+                effects.shouldBeEmpty()
+                actions.shouldBeEmpty()
+            }
+        }
+        When("News.SetAsPrimarySuccess") {
+            val (state, effects, actions) = reducer.reduce(Internal.SetAsPrimarySuccess, givenState)
+            Then("Check navigates to Schedule tab") {
+                state.isPrimary shouldBe true
+                state.isSetPrimaryUpdating shouldBe false
+                effects.shouldContainExactly(ScheduleDetailsEffect.NavigateToScheduleTab)
+                actions.shouldBeEmpty()
+            }
+        }
+        When("News.SetAsPrimaryFailure") {
+            val (state, effects, actions) = reducer.reduce(Internal.SetAsPrimaryFailure(ERROR), givenState)
+            Then("Check updating flag is reset") {
+                state.isPrimary shouldBe false
+                state.isSetPrimaryUpdating shouldBe false
+                effects.shouldBeEmpty()
+                actions.shouldBeEmpty()
+            }
+        }
+    }
 }) {
 
     private companion object {
@@ -349,6 +435,14 @@ class ScheduleDetailsReducerTest : BehaviorSpec({
             name = "Зуев Юрий Юрьевич",
             description = "",
             type = ScheduleType.PERSON,
+        )
+        private val SELECTED_SAME = SelectedSchedule(
+            name = SEARCH_RESULT.name,
+            type = SEARCH_RESULT.type,
+        )
+        private val SELECTED_OTHER = SelectedSchedule(
+            name = "С-12-16",
+            type = ScheduleType.GROUP,
         )
         private val THIS_MONDAY = LocalDate.of(2026, Month.NOVEMBER, 9)
         private val TUESDAY = THIS_MONDAY.plusDays(1)

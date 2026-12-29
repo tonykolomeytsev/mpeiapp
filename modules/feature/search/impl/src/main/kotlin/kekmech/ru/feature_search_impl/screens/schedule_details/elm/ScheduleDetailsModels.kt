@@ -6,6 +6,7 @@ import kekmech.ru.feature_schedule_api.domain.model.ScheduleKey
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleResource
 import kekmech.ru.feature_schedule_api.domain.model.ScheduleType
 import kekmech.ru.feature_schedule_api.domain.model.SearchResult
+import kekmech.ru.feature_schedule_api.domain.model.SelectedSchedule
 import java.time.LocalDate
 
 internal data class ScheduleDetailsState(
@@ -25,8 +26,11 @@ internal data class ScheduleDetailsState(
      */
     val isFavoritesUpdating: Boolean = false,
     val favoriteSchedule: FavoriteSchedule? = null,
-    /** The favorites button hides while the classes are scrolled down */
-    val isFavoritesFabVisible: Boolean = true,
+    /** Null while the primary schedule hasn't been loaded yet */
+    val isPrimary: Boolean? = null,
+    val isSetPrimaryUpdating: Boolean = false,
+    /** The "Set as primary" button hides while the classes are scrolled down */
+    val isSetPrimaryFabVisible: Boolean = true,
 ) {
 
     val scheduleType: ScheduleType get() = searchResult.type
@@ -54,6 +58,7 @@ internal sealed interface ScheduleDetailsEvent {
 
         object Click {
             object Favorites : Ui
+            object SetAsPrimary : Ui
             data class Day(val date: LocalDate) : Ui
             object Reload : Ui
         }
@@ -65,13 +70,15 @@ internal sealed interface ScheduleDetailsEvent {
         data class GetFavoritesSuccess(val schedules: List<FavoriteSchedule>) : Internal
         object RemoveFromFavoritesSuccess : Internal
         data class AddToFavoritesSuccess(val schedule: FavoriteSchedule) : Internal
+        data class SelectedScheduleUpdated(val schedule: SelectedSchedule) : Internal
+        object SetAsPrimarySuccess : Internal
+        data class SetAsPrimaryFailure(val throwable: Throwable) : Internal
     }
 }
 
-/**
- * The screen has no one-time effects: it's closed by the back navigation only
- */
-internal sealed interface ScheduleDetailsEffect
+internal sealed interface ScheduleDetailsEffect {
+    data object NavigateToScheduleTab : ScheduleDetailsEffect
+}
 
 internal sealed interface ScheduleDetailsCommand {
 
@@ -91,4 +98,6 @@ internal sealed interface ScheduleDetailsCommand {
     object GetFavorites : ScheduleDetailsCommand
     data class AddToFavorites(val schedule: FavoriteSchedule) : ScheduleDetailsCommand
     data class RemoveFromFavorites(val schedule: FavoriteSchedule) : ScheduleDetailsCommand
+    object ObserveSelectedSchedule : ScheduleDetailsCommand
+    data class SetAsPrimary(val schedule: SelectedSchedule) : ScheduleDetailsCommand
 }
