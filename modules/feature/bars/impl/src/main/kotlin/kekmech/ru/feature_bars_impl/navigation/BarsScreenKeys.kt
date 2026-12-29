@@ -22,7 +22,7 @@ internal class CloseBarsLogin : Command {
 
 /**
  * Details of one discipline of a semester. [disciplineId] is `DisciplineId.value` and [semesterId] is
- * `SemesterId.value`: stable across refreshes, so the sheet keeps showing the same discipline when the list changes.
+ * `SemesterId.value`: stable across refreshes, so the screen keeps showing the same discipline when the list changes.
  */
 @Parcelize
 internal data class BarsDetailsScreenKey(

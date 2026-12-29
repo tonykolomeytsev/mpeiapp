@@ -3,7 +3,7 @@ package kekmech.ru.feature_bars_impl.navigation
 import androidx.navigation3.runtime.EntryProviderScope
 import kekmech.ru.feature_bars_impl.presentation.screen.accounts.BarsAccountsEntry
 import kekmech.ru.feature_bars_impl.presentation.screen.attendance.BarsAttendanceEntry
-import kekmech.ru.feature_bars_impl.presentation.screen.details.BarsDetailsScreen
+import kekmech.ru.feature_bars_impl.presentation.screen.details.BarsDetailsEntry
 import kekmech.ru.feature_bars_impl.presentation.screen.login.BarsLoginEntry
 import kekmech.ru.feature_bars_impl.presentation.screen.main.BarsEntry
 import kekmech.ru.lib_navigation.NavEntries
@@ -18,7 +18,7 @@ internal class BarsNavEntries : NavEntries {
         tabEntry(ProfileTabKey) { BarsEntry() }
         bottomSheetEntry<BarsAccountsScreenKey> { BarsAccountsEntry() }
         entry<BarsLoginScreenKey> { BarsLoginEntry(it) }
-        bottomSheetEntry<BarsDetailsScreenKey> { BarsDetailsScreen(it) }
+        entry<BarsDetailsScreenKey> { BarsDetailsEntry(it) }
         entry<BarsAttendanceScreenKey> { BarsAttendanceEntry(it) }
     }
 }
