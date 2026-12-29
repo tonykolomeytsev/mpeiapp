@@ -47,28 +47,44 @@ internal fun FavoritesEntry() {
             onAccept(Ui.Action.UpdateFavorite(favoriteSchedule))
         }
         FavoritesScreen(
-            favorites = state.favorites,
-            onBackClick = { router.executeCommand(PopBackStack()) },
-            onAddClick = {
-                analytics.sendClick("AddFavorite")
-                dependencies.scheduleFeatureApi.launchSearchGroup(
-                    continueTo = BACK_WITH_RESULT,
-                    selectGroupAfterSuccess = false,
-                    resultKey = FIND_GROUP_RESULT_KEY,
-                )
-            },
-            onFavoriteClick = { favoriteSchedule ->
-                analytics.sendClick("EditFavorite")
-                router.executeCommand(AddScreenForward(
-                    EditFavoriteScreenKey(
-                        favoriteSchedule = favoriteSchedule,
-                        resultKey = EDIT_FAVORITE_RESULT_KEY,
-                    )
-                ))
-            },
-            onFavoriteDelete = { favoriteSchedule ->
-                analytics.sendClick("DeleteFavorite")
-                onAccept(Ui.Click.DeleteFavorite(favoriteSchedule))
+            state = state,
+            onAction = { action ->
+                when (action) {
+                    is FavoritesAction.BackClick -> router.executeCommand(PopBackStack())
+                    is FavoritesAction.AddClick -> {
+                        analytics.sendClick("AddFavorite")
+                        dependencies.scheduleFeatureApi.launchSearchGroup(
+                            continueTo = BACK_WITH_RESULT,
+                            selectGroupAfterSuccess = false,
+                            resultKey = FIND_GROUP_RESULT_KEY,
+                        )
+                    }
+
+                    is FavoritesAction.FavoriteClick -> {
+                        analytics.sendClick("EditFavorite")
+                        router.executeCommand(
+                            AddScreenForward(
+                                EditFavoriteScreenKey(
+                                    favoriteSchedule = action.favorite,
+                                    resultKey = EDIT_FAVORITE_RESULT_KEY,
+                                )
+                            )
+                        )
+                    }
+
+                    is FavoritesAction.DeleteFavoriteClick -> {
+                        onAccept(Ui.Click.DeleteFavorite(action.favorite))
+                    }
+
+                    is FavoritesAction.ConfirmDeleteFavorite -> {
+                        analytics.sendClick("DeleteFavorite")
+                        onAccept(Ui.Click.ConfirmDeleteFavorite)
+                    }
+
+                    is FavoritesAction.DismissDeleteFavorite -> {
+                        onAccept(Ui.Click.DismissDeleteFavorite)
+                    }
+                }
             },
         )
     }

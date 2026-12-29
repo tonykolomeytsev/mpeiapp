@@ -17,7 +17,14 @@ internal class FavoritesReducer :
 
     override fun Result.internal(event: Internal) {
         when (event) {
-            is Internal.GetAllFavoritesSuccess -> state { copy(favorites = event.favorites) }
+            is Internal.GetAllFavoritesSuccess -> state {
+                copy(
+                    favorites = event.favorites,
+                    favoriteToDelete = favoriteToDelete?.takeIf { pending ->
+                        event.favorites.any { it.name.equals(pending.name, ignoreCase = true) }
+                    },
+                )
+            }
         }
     }
 
@@ -31,11 +38,27 @@ internal class FavoritesReducer :
             }
 
             is Ui.Click.DeleteFavorite -> {
-                val newFavorites = state.favorites?.filterNot {
-                    it.name.equals(event.favoriteSchedule.name, ignoreCase = true)
+                state { copy(favoriteToDelete = event.favoriteSchedule) }
+            }
+
+            is Ui.Click.DismissDeleteFavorite -> {
+                state { copy(favoriteToDelete = null) }
+            }
+
+            is Ui.Click.ConfirmDeleteFavorite -> {
+                val favoriteToDelete = state.favoriteToDelete
+                if (favoriteToDelete != null) {
+                    val newFavorites = state.favorites?.filterNot {
+                        it.name.equals(favoriteToDelete.name, ignoreCase = true)
+                    }
+                    state {
+                        copy(
+                            favorites = newFavorites,
+                            favoriteToDelete = null,
+                        )
+                    }
+                    commands { +Command.DeleteFavorite(favoriteToDelete) }
                 }
-                state { copy(favorites = newFavorites) }
-                commands { +Command.DeleteFavorite(event.favoriteSchedule) }
             }
         }
     }

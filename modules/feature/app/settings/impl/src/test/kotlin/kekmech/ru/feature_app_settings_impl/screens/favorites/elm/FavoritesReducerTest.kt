@@ -35,7 +35,7 @@ internal class FavoritesReducerTest : BehaviorSpec({
                 givenState
             )
             Then("New state") {
-                state.shouldBe(state.copy(favorites = Mocks.FAVORITES_LIST))
+                state.shouldBe(givenState.copy(favorites = Mocks.FAVORITES_LIST))
             }
             Then("No effects") {
                 effects.shouldBeEmpty()
@@ -54,7 +54,7 @@ internal class FavoritesReducerTest : BehaviorSpec({
             )
             val newFavorites = Mocks.FAVORITES_LIST + listOf(Mocks.NEW_FAVORITE)
             Then("New state") {
-                state.shouldBe(state.copy(favorites = newFavorites))
+                state.shouldBe(givenState.copy(favorites = newFavorites))
             }
             Then("No effects") {
                 effects.shouldBeEmpty()
@@ -73,7 +73,7 @@ internal class FavoritesReducerTest : BehaviorSpec({
                 if (index == 0) updatedFavorite else favoriteSchedule
             }
             Then("New state") {
-                state.shouldBe(state.copy(favorites = newFavorites))
+                state.shouldBe(givenState.copy(favorites = newFavorites))
             }
             Then("No effects") {
                 effects.shouldBeEmpty()
@@ -89,20 +89,113 @@ internal class FavoritesReducerTest : BehaviorSpec({
             }
         }
         When("Ui.Click.DeleteFavorite") {
-            val deletedFavorite = Mocks.FAVORITES_LIST.first().copy(description = "New description")
+            val targetFavorite = Mocks.FAVORITES_LIST.first()
             val (state, effects, commands) = reducer.reduce(
-                event = Ui.Click.DeleteFavorite(deletedFavorite),
+                event = Ui.Click.DeleteFavorite(targetFavorite),
+                state = givenState
+            )
+            Then("Pending favorite is stored for confirmation without removing it yet") {
+                state.shouldBe(givenState.copy(favoriteToDelete = targetFavorite))
+            }
+            Then("No effects") {
+                effects.shouldBeEmpty()
+            }
+            Then("No commands") {
+                commands.shouldBeEmpty()
+            }
+        }
+        When("Ui.Click.ConfirmDeleteFavorite without pending favorite") {
+            val (state, effects, commands) = reducer.reduce(
+                event = Ui.Click.ConfirmDeleteFavorite,
+                state = givenState
+            )
+            Then("Same state") {
+                state.shouldBe(givenState)
+            }
+            Then("No effects") {
+                effects.shouldBeEmpty()
+            }
+            Then("No commands") {
+                commands.shouldBeEmpty()
+            }
+        }
+    }
+    Given("State with pending favorite deletion") {
+        val pendingFavorite = Mocks.FAVORITES_LIST.first()
+        val givenState = FavoritesState(
+            favorites = Mocks.FAVORITES_LIST,
+            favoriteToDelete = pendingFavorite,
+        )
+        When("Ui.Click.DismissDeleteFavorite") {
+            val (state, effects, commands) = reducer.reduce(
+                event = Ui.Click.DismissDeleteFavorite,
+                state = givenState
+            )
+            Then("Pending favorite is cleared and list is unchanged") {
+                state.shouldBe(givenState.copy(favoriteToDelete = null))
+            }
+            Then("No effects") {
+                effects.shouldBeEmpty()
+            }
+            Then("No commands") {
+                commands.shouldBeEmpty()
+            }
+        }
+        When("Ui.Click.ConfirmDeleteFavorite") {
+            val (state, effects, commands) = reducer.reduce(
+                event = Ui.Click.ConfirmDeleteFavorite,
                 state = givenState
             )
             val newFavorites = Mocks.FAVORITES_LIST.filterIndexed { index, _ -> index > 0 }
-            Then("New state") {
-                state.shouldBe(state.copy(favorites = newFavorites))
+            Then("Favorite is removed and pending favorite is cleared") {
+                state.shouldBe(
+                    FavoritesState(
+                        favorites = newFavorites,
+                        favoriteToDelete = null,
+                    )
+                )
             }
             Then("No effects") {
                 effects.shouldBeEmpty()
             }
             Then("Check commands") {
-                commands.shouldContainExactly(listOf(FavoritesCommand.DeleteFavorite(deletedFavorite)))
+                commands.shouldContainExactly(listOf(FavoritesCommand.DeleteFavorite(pendingFavorite)))
+            }
+        }
+        When("Internal.GetAllFavoritesSuccess without pending favorite") {
+            val remainingFavorites = Mocks.FAVORITES_LIST.drop(1)
+            val (state, effects, commands) = reducer.reduce(
+                event = Internal.GetAllFavoritesSuccess(remainingFavorites),
+                state = givenState
+            )
+            Then("Stale pending favorite is cleared") {
+                state.shouldBe(
+                    FavoritesState(
+                        favorites = remainingFavorites,
+                        favoriteToDelete = null,
+                    )
+                )
+            }
+            Then("No effects") {
+                effects.shouldBeEmpty()
+            }
+            Then("No commands") {
+                commands.shouldBeEmpty()
+            }
+        }
+        When("Internal.GetAllFavoritesSuccess still containing pending favorite") {
+            val (state, effects, commands) = reducer.reduce(
+                event = Internal.GetAllFavoritesSuccess(Mocks.FAVORITES_LIST),
+                state = givenState
+            )
+            Then("Pending favorite is kept") {
+                state.shouldBe(givenState)
+            }
+            Then("No effects") {
+                effects.shouldBeEmpty()
+            }
+            Then("No commands") {
+                commands.shouldBeEmpty()
             }
         }
     }

@@ -290,6 +290,11 @@
     <string name="favorites_empty_state_add">ДОБАВИТЬ РАСПИСАНИЕ</string>
     <string name="favorites_help_title">Как это работает?</string>
     <string name="favorites_help_text">Внесенные в этот список группы и преподаватели будут отображаться на главной странице. Вы сможете одним нажатием переключаться между их расписаниями, не набирая имен в поиске.</string>
+    <string name="favorites_delete_title">Удалить из избранного?</string>
+    <string name="favorites_delete_text">Вы действительно хотите удалить расписание «%s» из избранного?</string>
+    <string name="favorites_delete_confirm">Удалить</string>
+    <string name="favorites_delete_cancel">Отмена</string>
+    <string name="favorites_delete_content_description">Удалить %s</string>
 
     <string name="edit_favorite_screen_subtitle">Оставьте краткое описание для выбранного расписания. Вы также можете оставить описание пустым.</string>
     <string name="edit_favorite_hint">Описание группы или преподавателя</string>
