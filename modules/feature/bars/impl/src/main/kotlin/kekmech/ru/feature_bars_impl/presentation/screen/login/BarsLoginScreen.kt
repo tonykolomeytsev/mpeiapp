@@ -11,6 +11,7 @@ import kekmech.ru.feature_bars_impl.presentation.screen.login.layout.Credentials
 import kekmech.ru.feature_bars_impl.presentation.screen.login.layout.SubaccountsLayout
 import kekmech.ru.feature_bars_impl.presentation.screen.login.layout.VerificationMethodsLayout
 import kekmech.ru.lib_navigation.HideKeyboardOnPause
+import kekmech.ru.lib_navigation.swipe_back.DisableSwipeBack
 
 /**
  * Login screen. Every step is a separate screen with its own Scaffold.
@@ -24,9 +25,14 @@ internal fun BarsLoginScreen(
     HideKeyboardOnPause()
     // On the first step and after the error system back closes the screen as usual,
     // in the middle of the attempt it goes to the previous step
-    BackHandler(enabled = state.step !is LoginStep.EnterCredentials && state.step !is LoginStep.Aborted) {
+    val isCustomBackEnabled =
+        state.step !is LoginStep.EnterCredentials && state.step !is LoginStep.Aborted
+    BackHandler(enabled = isCustomBackEnabled) {
         actions.onBack()
     }
+    // While BackHandler shadows NavDisplay, disable app-wide swipe-back so drags don't
+    // jump back without an X-translation animation
+    DisableSwipeBack(enabled = isCustomBackEnabled)
 
     when (val step = state.step) {
         is LoginStep.EnterCredentials -> CredentialsLayout(step, state, actions)
