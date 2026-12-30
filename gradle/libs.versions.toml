@@ -2,7 +2,7 @@
 
 agp = "9.5.3" # android gradle plugin
 kotlin = "2.4.21"
-ksp = "2.3.15"
+ksp = "2.3.16"
 coroutines = "1.11.0"
 detekt = "1.23.8"
 mpeix-sdk = "0.4.0"
