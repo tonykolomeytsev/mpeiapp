@@ -6,18 +6,22 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -28,18 +32,17 @@ import androidx.compose.ui.unit.dp
 import io.github.tonykolomeytsev.mpeix.sdk.ControlPoint
 import io.github.tonykolomeytsev.mpeix.sdk.Discipline
 import kekmech.ru.ext_kotlin.capitalizeSafe
-import kekmech.ru.feature_bars_impl.navigation.BarsDetailsScreenKey
 import kekmech.ru.feature_bars_impl.presentation.compose.MarkItem
 import kekmech.ru.feature_bars_impl.presentation.compose.highlight
 import kekmech.ru.feature_bars_impl.presentation.compose.numeric
 import kekmech.ru.feature_bars_impl.presentation.compose.previewDiscipline
 import kekmech.ru.ui_kit_lists.SectionHeader
+import kekmech.ru.ui_kit_topappbar.topappbar.TopAppBar
+import kekmech.ru.ui_theme.layout.adaptiveContentWidth
 import kekmech.ru.ui_theme.theme.MpeixTheme
-import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.parameter.parametersOf
 import kekmech.ru.res_strings.R.string as Strings
 
-private val CardShape = RoundedCornerShape(8.dp)
+private val CardShape = RoundedCornerShape(12.dp)
 
 /** Row of the final grades section. Only numeric marks get a row, as there is no chip for "зачтено". */
 private class FinalGrade(
@@ -50,44 +53,60 @@ private class FinalGrade(
 )
 
 @Composable
-internal fun BarsDetailsScreen(key: BarsDetailsScreenKey) {
-    val viewModel = koinViewModel<BarsDetailsViewModel> { parametersOf(key) }
-    val discipline by viewModel.discipline.collectAsState()
-    discipline?.let { BarsDetailsScreen(discipline = it) }
-}
-
-/** Content of the details bottom sheet, the sheet itself is shown by the navigation. */
-@Composable
-internal fun BarsDetailsScreen(discipline: Discipline) {
-    val finalGrades = remember(discipline) { discipline.finalGrades() }
-    LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(bottom = 24.dp),
-    ) {
-        item(key = "header") {
-            DisciplineHeader(discipline)
-        }
-        items(discipline.controlPoints) { point ->
-            ControlPointItem(
-                point = point,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+internal fun BarsDetailsScreen(
+    discipline: Discipline?,
+    onBackClick: () -> Unit,
+) {
+    val layoutDirection = LocalLayoutDirection.current
+    val listState = rememberLazyListState()
+    val finalGrades = remember(discipline) { discipline?.finalGrades().orEmpty() }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                navigationIcon = { BackIconButton(onClick = onBackClick) },
+                isScrolled = listState.canScrollBackward,
             )
-        }
-        if (finalGrades.isNotEmpty()) {
-            item(key = "final_grades_header") {
-                SectionHeader(
-                    title = stringResource(Strings.bars_details_final_grades),
-                    modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
-                )
-            }
-            items(finalGrades) { grade ->
-                FinalGradeItem(
-                    grade = grade,
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
-                        // Intermediate mark is visually separated from the current marks
-                        .padding(top = if (grade.isAttestation) 16.dp else 0.dp),
-                )
+        },
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .adaptiveContentWidth(),
+            state = listState,
+            contentPadding = PaddingValues(
+                start = innerPadding.calculateStartPadding(layoutDirection),
+                top = innerPadding.calculateTopPadding(),
+                end = innerPadding.calculateEndPadding(layoutDirection),
+                bottom = innerPadding.calculateBottomPadding() + 24.dp,
+            ),
+        ) {
+            if (discipline != null) {
+                item(key = "header") {
+                    DisciplineHeader(discipline)
+                }
+                items(discipline.controlPoints) { point ->
+                    ControlPointItem(
+                        point = point,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+                if (finalGrades.isNotEmpty()) {
+                    item(key = "final_grades_header") {
+                        SectionHeader(
+                            title = stringResource(Strings.bars_details_final_grades),
+                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
+                        )
+                    }
+                    items(finalGrades) { grade ->
+                        FinalGradeItem(
+                            grade = grade,
+                            modifier = Modifier
+                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                                // Intermediate mark is visually separated from the current marks
+                                .padding(top = if (grade.isAttestation) 16.dp else 0.dp),
+                        )
+                    }
+                }
             }
         }
     }
@@ -147,7 +166,7 @@ private fun ControlPointItem(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(MpeixTheme.palette.surfaceContainer, CardShape)
+            .background(MpeixTheme.palette.secondary, CardShape)
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Text(
@@ -211,7 +230,7 @@ private fun FinalGradeItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(MpeixTheme.palette.surfaceContainer, CardShape)
+            .background(MpeixTheme.palette.secondary, CardShape)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -240,6 +259,7 @@ private fun BarsDetailsScreenPreview() {
                 finalGrade = 4.0,
                 5.0, 3.0, null,
             ),
+            onBackClick = {},
         )
     }
 }

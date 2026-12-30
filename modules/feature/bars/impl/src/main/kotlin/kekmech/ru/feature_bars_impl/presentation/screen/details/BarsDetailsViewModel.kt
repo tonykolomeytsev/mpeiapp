@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** Reads the discipline from the SDK cache, so the key stays small and the sheet follows refreshes. */
+/** Reads the discipline from the SDK cache, so the key stays small and the screen follows refreshes. */
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class BarsDetailsViewModel(
     key: BarsDetailsScreenKey,
